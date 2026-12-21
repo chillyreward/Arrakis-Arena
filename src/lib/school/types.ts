@@ -1,13 +1,16 @@
 import type { TierId } from "../levels/tiers";
-export type Term = "y2s2" | "y3s1" | "y3s2" | "y4s1" | "y4s2" | "ai" | "track";
+export type Term = "y1s1" | "y1s2" | "y2s1" | "y2s2" | "y3s1" | "y3s2" | "y4s1" | "y4s2" | "ai" | "track";
 export const TERMS: { id: Term; title: string; blurb: string }[] = [
+  { id: "y1s1", title: "Year 1, Semester I", blurb: "Done. Discrete maths, physics, computing, entrepreneurship, accounting, the first web unit." },
+  { id: "y1s2", title: "Year 1, Semester II", blurb: "Done. Linear algebra, hardware, programming methodology, networks, databases." },
+  { id: "y2s1", title: "Year 2, Semester I", blurb: "Differential calculus, systems administration, architecture, AI, OOP I, cloud." },
   { id: "y2s2", title: "Year 2, Semester II", blurb: "Maths, circuits, operating systems, the web and Java." },
   { id: "y3s1", title: "Year 3, Semester I", blurb: "Networks, databases, data structures, distributed systems, design, mobile." },
   { id: "y3s2", title: "Year 3, Semester II", blurb: "Research, .NET, security, software engineering, graphics, HCI, attachment." },
   { id: "y4s1", title: "Year 4, Semester I", blurb: "The project begins, data science, Spark, advanced AI, data mining." },
   { id: "y4s2", title: "Year 4, Semester II", blurb: "The project ends, information systems, social informatics." },
   { id: "ai", title: "AI specialisation (your major)", blurb: "Distributed ML, logic programming, neural networks, business intelligence." },
-  { id: "track", title: "Extra tracks", blurb: "Languages and subjects outside the timetable: quantum computing, JavaScript, Java, HTML and CSS, PHP, databases, and the maths for ML." },
+  { id: "track", title: "Extra tracks", blurb: "Outside the timetable: robotics, hardware, systems, quantum, maths for ML, languages, video, Blender, business and communication." },
 ];
 export interface Book { title: string; author: string; note: string; free?: boolean }
 export interface Watch { channel: string; what: string }

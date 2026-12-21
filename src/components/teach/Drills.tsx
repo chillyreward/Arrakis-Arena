@@ -1,12 +1,12 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { StepView } from "./LessonPlayer";
 import { dueCards, gradeCard, logActivity } from "@/lib/store/api";
 import { db, type CardRow } from "@/lib/store/db";
 import { findLesson } from "@/lib/teach/paths";
 import type { Step } from "@/lib/teach/types";
-import { frenchVoice } from "@/lib/french/speech";
+import { voiceForLesson } from "@/lib/french/speech";
 
 interface StepPayload { lessonId: string; idx: number }
 interface PosPayload { fen: string; best: string[]; reason: string; played?: string }
@@ -30,7 +30,6 @@ export default function Drills() {
   const [i, setI] = useState(0);
   const [total, setTotal] = useState(0);
   const [slipped, setSlipped] = useState(false);
-  const voice = useMemo(() => frenchVoice(), []);
   const [upcoming, setUpcoming] = useState<string | null>(null);
   useEffect(() => {
     dueCards().then((q) => { setQueue(q); setTotal(q.length); });
@@ -54,7 +53,7 @@ export default function Drills() {
     <div className="mx-auto max-w-5xl px-5 pb-16 pt-10">
       <div className="flex items-baseline justify-between"><h1 className="text-3xl text-bone">Drills</h1><span className="text-sm text-dune">{i + 1} of {total}</span></div>
       <div className="mt-6" key={card.id + i}>
-        <StepView step={step} idx={i} wrong={() => setSlipped(true)} say={(t) => voice.say(t)} next={() => advance(slipped ? 2 : 4)} />
+        <StepView step={step} idx={i} wrong={() => setSlipped(true)} say={(t) => voiceForLesson(card.deck === "steps" ? (card.payload as StepPayload).lessonId : "").say(t)} next={() => advance(slipped ? 2 : 4)} />
       </div>
     </div>
   );

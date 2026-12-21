@@ -10,6 +10,7 @@ export default function School() {
     <div className="mx-auto max-w-5xl px-5 py-12">
       <h1 className="text-5xl text-bone sm:text-6xl">School</h1>
       <p className="mt-3 max-w-2xl text-lg text-dune">Every unit from Year 2 Semester II to the end of the degree, the AI specialisation, and extra tracks. Each page says what the subject is, why it matters for machine learning, what to expect, the syllabus, which books and channels to use, the coursework to set yourself, a weekly practice rhythm, and projects from Pyon to Kwisatz Haderach.</p>
+      <Link href="/school/scores" className="mt-6 flex max-w-2xl items-center justify-between rounded-2xl border border-flame/60 bg-dusk px-5 py-4 hover:border-flame"><span><span className="block text-sm text-dune">Scoreboard</span><span className="font-display text-2xl text-bone">Your marks, means and GPA by semester and year</span></span><span aria-hidden="true" className="text-2xl text-flame">→</span></Link>
       <details className="mt-6 max-w-2xl rounded-2xl border border-ridge bg-dusk p-5 text-sand">
         <summary className="cursor-pointer font-display text-xl text-bone">How to study a unit here</summary>
         <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed">
@@ -46,7 +47,7 @@ export default function School() {
           </ul>
         </section>
       ))}
-      <p className="mt-10 text-xs text-ash">The list you gave labels the last block 'Year 2, Semester II'; it is shown here as Year 4, Semester II because it continues CMT 400. Progress is saved on this device and included in backups.</p>
+      <p className="mt-10 text-xs text-ash">The last block on the timetable you gave was labelled 'Year 2, Semester II'; it is shown as Year 4, Semester II because it continues CMT 400. Progress is saved on this device and included in backups.</p>
     </div>
   );
 }

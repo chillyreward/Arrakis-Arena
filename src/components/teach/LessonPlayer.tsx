@@ -8,7 +8,7 @@ import { accepts, winningMoves } from "@/lib/teach/accept";
 import type { Lesson, Path, Step } from "@/lib/teach/types";
 import { quizOrder } from "@/lib/teach/shuffle";
 import { addMistake, completeLesson, logActivity } from "@/lib/store/api";
-import { frenchVoice } from "@/lib/french/speech";
+import { voiceForLesson } from "@/lib/french/speech";
 import { check as checkText } from "@/lib/french/verbs";
 import { Lab } from "@/components/lab";
 
@@ -29,7 +29,7 @@ export default function LessonPlayer({ path, lesson, nextId }: { path: Path; les
   const [stars, setStars] = useState<number | null>(null);
   const step = lesson.steps[idx];
   const total = lesson.steps.length;
-  const voice = useMemo(() => frenchVoice(), []);
+  const voice = useMemo(() => voiceForLesson(lesson.id), [lesson.id]);
   const saved = useRef(false);
 
   const record = (i: number) => { void addMistake(`step:${lesson.id}:${i}`, "steps", { lessonId: lesson.id, idx: i }); };
