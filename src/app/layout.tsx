@@ -20,19 +20,21 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en"><body>
       <header className="sticky top-0 z-20 border-b border-ridge/70 bg-night/80 backdrop-blur">
-        <nav className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3">
+        <nav className="mx-auto flex max-w-6xl items-center justify-between gap-5 px-5 py-2">
           <Link href="/" className="whitespace-nowrap font-display text-xl tracking-wide text-bone sm:text-2xl">Arrakis <span className="text-flame">Arena</span></Link>
-          <div className="flex items-center gap-3 text-xs text-dune sm:gap-5 sm:text-sm">
-            <Link href="/french" className="text-flame hover:text-bone">French</Link>
-            <Link href="/#path" className="hover:text-flame">Games</Link>
-            <Link href="/roadmap" className="hover:text-flame">Roadmap</Link>
-            <Link href="/library" className="hover:text-flame">Library</Link>
+          <div className="flex items-center gap-4 overflow-x-auto text-sm text-dune">
+            <Link href="/#today" className="whitespace-nowrap py-2 text-flame hover:text-bone">Today</Link>
+            <Link href="/path/chess" className="whitespace-nowrap py-2 hover:text-flame">Chess</Link>
+            <Link href="/path/french" className="whitespace-nowrap py-2 hover:text-flame">French</Link>
+            <Link href="/diary" className="whitespace-nowrap py-2 hover:text-flame">Diary</Link>
+            <Link href="/drills" className="whitespace-nowrap py-2 hover:text-flame">Drills</Link>
+            <Link href="/#games" className="whitespace-nowrap py-2 hover:text-flame">Games</Link>
             <PwaBits />
           </div>
         </nav>
       </header>
       <main>{children}</main>
-      <footer className="mt-24 border-t border-ridge px-5 py-10 text-center text-xs text-ash">Built by Lenny. Not affiliated with Dune; inspired by it. May your plans survive contact with the board.</footer>
+      <footer className="mt-24 border-t border-ridge px-5 py-10 text-center text-sm text-ash"><nav aria-label="More" className="mb-3 flex flex-wrap justify-center gap-5"><Link href="/roadmap" className="hover:text-flame">Roadmap</Link><Link href="/library" className="hover:text-flame">Library</Link><Link href="/french" className="hover:text-flame">French drills</Link><Link href="/backup" className="hover:text-flame">Backup</Link></nav>Built by Lenny. Not affiliated with Dune; inspired by it.</footer>
     </body></html>
   );
 }

@@ -11,8 +11,9 @@ export default function GamePage({ params }: { params: { slug: string } }) {
   return (
     <article className="mx-auto max-w-5xl px-5 pt-12">
       <Link href="/#path" className="text-sm text-dune hover:text-flame">← All disciplines</Link>
-      <p className="mt-6 flex items-center gap-2 font-mono text-xs uppercase tracking-widest" style={{ color: h.color }}><i className="h-2 w-2 rounded-full" style={{ background: h.color }} />House {g.house} · {h.creed}</p>
+      <p className="mt-6 flex items-center gap-2 text-sm" style={{ color: h.color }}><i className="h-2 w-2 rounded-full" style={{ background: h.color }} />House {g.house} · {h.creed}</p>
       <h1 className="mt-3 text-5xl text-bone sm:text-7xl">{g.name}</h1>
+      {g.slug === "chess" && <Link href="/path/chess" className="mt-5 inline-flex min-h-11 items-center rounded-full bg-flame px-5 text-sm font-medium text-night hover:bg-sand">Learn chess step by step</Link>}
       <p className="mt-3 text-xl italic text-dune">{g.tagline}</p>
       <section className="mt-8 rounded-3xl border border-ridge bg-dusk p-6"><h2 className="text-2xl text-flame">How Paul would learn it</h2><p className="mt-2 leading-relaxed">{g.dune}</p></section>
       <section className="mt-10"><h2 className="mb-4 text-3xl text-bone">The board</h2>
@@ -27,7 +28,7 @@ export default function GamePage({ params }: { params: { slug: string } }) {
         </section>
       </div>
       {g.books.length > 0 && <section className="mt-12"><h2 className="mb-4 text-3xl text-bone">Read</h2><ul className="grid gap-2 sm:grid-cols-2">{g.books.map((b) => <li key={b.title} className="rounded-xl border border-ridge bg-dusk px-4 py-3"><span className="text-bone">{b.title}</span><span className="block text-xs text-ash">{b.by}</span></li>)}</ul></section>}
-      <p className="mt-12 font-mono text-xs text-ash">ENGINE PLAN · {g.engine}</p>
+      <p className="mt-12 text-sm text-ash">Engine plan: {g.engine}</p>
     </article>
   );
 }
