@@ -1,6 +1,6 @@
 // Arrakis Arena service worker: pages and assets keep working offline once visited.
-const VERSION = "arena-v2";
-const SHELL = ["/", "/french", "/diary", "/drills", "/path/chess", "/path/french", "/roadmap", "/library", "/manifest.webmanifest", "/icons/icon-192.png"];
+const VERSION = "arena-v3";
+const SHELL = ["/", "/french", "/diary", "/drills", "/path/chess", "/path", "/path/french", "/path/ml", "/path/robotics", "/path/codelab", "/games/reversi", "/games/sudoku", "/engines/reversi.wasm", "/engines/sudoku.wasm", "/engines/reversi.worker.js", "/roadmap", "/library", "/manifest.webmanifest", "/icons/icon-192.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

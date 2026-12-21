@@ -99,7 +99,7 @@ export const GAMES: Game[] = [
     ],
     drills: ["Play against a greedy bot and beat it by playing fewer discs.", "Count moves available for both sides each turn."],
     books: [{ title: "Othello: From Beginner to Master", by: "Various" }, { title: "Reversi and Go Bang", by: "Berkeley" }],
-    playable: true, phase: 1, due: "Q1 2027", engine: "TypeScript now. Rust bitboard engine in phase 2.",
+    playable: true, phase: 1, due: "Q1 2027", engine: "C++ bitboard engine (alpha-beta, exact endgame) compiled to WebAssembly and run in a worker, with a TypeScript fallback.",
   },
   {
     slug: "sudoku", name: "Sudoku", house: "Mentat",
@@ -118,7 +118,7 @@ export const GAMES: Game[] = [
     ],
     drills: ["One puzzle per day with pencil marks.", "Time yourself only after you are accurate."],
     books: [{ title: "Mensa Guide to Solving Sudoku", by: "Longo and Gordon" }, { title: "Extreme Sudoku For Dummies", by: "Stuart and Heron" }],
-    playable: true, phase: 1, due: "Q1 2027", engine: "TypeScript (generator and solver). Python for batch-grading puzzle difficulty.",
+    playable: true, phase: 1, due: "Q1 2027", engine: "Puzzle bank built offline by a Python tool and graded by technique; a C++ Dancing Links solver (WebAssembly) checks every puzzle has one solution.",
   },
   {
     slug: "minesweeper", name: "Minesweeper", house: "Fremen",

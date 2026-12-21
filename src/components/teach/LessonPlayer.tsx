@@ -6,9 +6,11 @@ import Board, { type Mark } from "./Board";
 import { explainIllegal } from "@/lib/chess/explain";
 import { accepts, winningMoves } from "@/lib/teach/accept";
 import type { Lesson, Path, Step } from "@/lib/teach/types";
+import { quizOrder } from "@/lib/teach/shuffle";
 import { addMistake, completeLesson, logActivity } from "@/lib/store/api";
 import { frenchVoice } from "@/lib/french/speech";
 import { check as checkText } from "@/lib/french/verbs";
+import { Lab } from "@/components/lab";
 
 type Fb = { ok: boolean; msg: string } | null;
 const btn = "min-h-11 rounded-full px-5 py-2 text-sm font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-flame";
@@ -124,12 +126,20 @@ function ReadStep({ step, next, say }: { step: Extract<Step, { kind: "read" }>; 
   const [open, setOpen] = useState<Record<number, boolean>>({});
   const marks: Record<string, Mark> = {};
   step.board?.highlight?.forEach((s) => (marks[s] = "focus"));
+  const wide = !!step.lab || !!step.code;
   return (
-    <div className={step.board ? "grid gap-8 lg:grid-cols-[minmax(0,34rem)_1fr]" : "mx-auto max-w-xl"}>
+    <div className={step.board ? "grid gap-8 lg:grid-cols-[minmax(0,34rem)_1fr]" : wide ? "mx-auto max-w-3xl" : "mx-auto max-w-xl"}>
       {step.board && <Board fen={step.board.fen} marks={marks} flip={step.board.flip} />}
       <div className="space-y-5">
         <h2 className="text-4xl text-bone">{step.title}</h2>
-        <p className="max-w-prose text-lg leading-relaxed text-sand"><Rich text={step.body} /></p>
+        {step.body.split("\n\n").map((para, i) => <p key={i} className="max-w-prose text-lg leading-relaxed text-sand"><Rich text={para} /></p>)}
+        {step.code?.map((c, i) => (
+          <figure key={i} className="overflow-hidden rounded-2xl border border-ridge bg-night">
+            <figcaption className="flex items-center justify-between gap-3 border-b border-ridge px-4 py-2 text-xs text-ash"><span>{c.caption ?? c.lang}</span>{c.file && <span className="font-mono">{c.file}</span>}</figcaption>
+            <pre tabIndex={0} aria-label={`${c.lang} code`} className="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-sand"><code>{c.src}</code></pre>
+          </figure>
+        ))}
+        {step.lab && <Lab id={step.lab} />}
         {step.board && <p className="text-sm text-dune">Tap any piece to see where it can move.</p>}
         {step.cards && (
           <ul className="grid gap-2 sm:grid-cols-2">
@@ -149,11 +159,13 @@ function ReadStep({ step, next, say }: { step: Extract<Step, { kind: "read" }>; 
 
 function QuizBody({ step, done, ok, bad }: { step: Extract<Step, { kind: "quiz" }>; done: boolean; ok: (m: string) => void; bad: (m: string) => void }) {
   const [picked, setPicked] = useState<number | null>(null);
+  // Lessons are written with the right answer in any slot; the order shown is a stable shuffle so the first option is not a giveaway.
+  const order = useMemo(() => quizOrder(step.q, step.options.length), [step.q, step.options.length]);
   return (
     <ul className="grid gap-2">
-      {step.options.map((o, i) => (
+      {order.map((i) => (
         <li key={i}><button disabled={done} onClick={() => { setPicked(i); i === step.answer ? ok(step.why) : bad("Not that one. Try again."); }}
-          className={`min-h-12 w-full rounded-xl border px-4 py-3 text-left text-lg transition ${done && i === step.answer ? "border-[#5BB37A] bg-[#5BB37A]/10 text-bone" : picked === i && !done ? "border-[#D9534F] bg-[#D9534F]/10 text-bone" : "border-ridge bg-dusk text-sand hover:border-flame"}`}>{o}</button></li>
+          className={`min-h-12 w-full rounded-xl border px-4 py-3 text-left text-lg transition ${done && i === step.answer ? "border-[#5BB37A] bg-[#5BB37A]/10 text-bone" : picked === i && !done ? "border-[#D9534F] bg-[#D9534F]/10 text-bone" : "border-ridge bg-dusk text-sand hover:border-flame"}`}>{step.options[i]}</button></li>
       ))}
     </ul>
   );
@@ -171,7 +183,7 @@ function TypeBody({ step, done, ok, bad }: { step: Extract<Step, { kind: "type" 
   return (
     <form onSubmit={(e) => { e.preventDefault(); if (!done) submit(); }} className="flex gap-2">
       <label className="sr-only" htmlFor="ans">Your answer</label>
-      <input id="ans" value={v} onChange={(e) => setV(e.target.value)} disabled={done} autoFocus autoComplete="off" autoCapitalize="off" spellCheck={false} lang="fr" className="min-h-12 flex-1 rounded-xl border border-ridge bg-dusk px-4 text-lg text-bone focus:border-flame focus:outline-none" />
+      <input id="ans" value={v} onChange={(e) => setV(e.target.value)} disabled={done} autoFocus autoComplete="off" autoCapitalize="off" spellCheck={false} lang={"fr"} className="min-h-12 flex-1 rounded-xl border border-ridge bg-dusk px-4 text-lg text-bone focus:border-flame focus:outline-none" />
       <button className={primary} disabled={done || !v.trim()}>Check</button>
     </form>
   );

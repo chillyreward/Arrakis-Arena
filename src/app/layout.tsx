@@ -26,6 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/#today" className="whitespace-nowrap py-2 text-flame hover:text-bone">Today</Link>
             <Link href="/path/chess" className="whitespace-nowrap py-2 hover:text-flame">Chess</Link>
             <Link href="/path/french" className="whitespace-nowrap py-2 hover:text-flame">French</Link>
+            <Link href="/path" className="whitespace-nowrap py-2 hover:text-flame">Paths</Link>
             <Link href="/diary" className="whitespace-nowrap py-2 hover:text-flame">Diary</Link>
             <Link href="/drills" className="whitespace-nowrap py-2 hover:text-flame">Drills</Link>
             <Link href="/#games" className="whitespace-nowrap py-2 hover:text-flame">Games</Link>

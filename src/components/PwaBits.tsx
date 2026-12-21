@@ -9,6 +9,8 @@ export default function PwaBits() {
   const [done, setDone] = useState(false);
   useEffect(() => {
     if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") navigator.serviceWorker.register("/sw.js").catch(() => {});
+    // Ask the browser not to evict our IndexedDB when disk space runs low. It may say no; backups remain the real safeguard.
+    if (typeof navigator !== "undefined" && navigator.storage?.persist) navigator.storage.persist().catch(() => {});
     const on = (e: Event) => { e.preventDefault(); setEv(e as InstallEvent); };
     const ok = () => setDone(true);
     window.addEventListener("beforeinstallprompt", on); window.addEventListener("appinstalled", ok);
