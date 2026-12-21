@@ -1,7 +1,7 @@
 @tailwind base; @tailwind components; @tailwind utilities;
 :root { color-scheme: dark; }
-html { background: #120b06; }
-body { @apply bg-night font-sans text-sand antialiased; background-image: radial-gradient(1200px 500px at 50% -10%, rgba(210,105,30,.18), transparent 60%); }
+html { background: #140a05; }
+body { @apply bg-night font-sans text-sand antialiased; background-image: radial-gradient(1200px 500px at 50% -10%, rgba(240,128,44,.14), transparent 60%); }
 h1,h2,h3 { @apply font-display; }
 ::selection { background: #d2691e; color: #120b06; }
 .ripple { background-image: repeating-linear-gradient(180deg, rgba(230,207,163,.05) 0 1px, transparent 1px 14px); }

@@ -1,24 +1,31 @@
 # Arrakis Arena
 
-A Dune-themed training ground for learning board, card, word and logic games, by Lenny. Goal: fluent in all of them by the end of 2027.
+Learn French (A1 to B1) and a dozen board and logic games, the way Paul learned the desert. Installable on a phone, works offline.
 
-Each game has: **laws** (rules, with a checklist you can tick as you learn them), **how masters think**, **daily drills**, **books**, and a **playable board** where built.
+Live: https://arrakis-arena.vercel.app
 
-## Playable now (Dec 2026)
-Chess (bot, 3 levels), Go 9x9 (bot, area scoring), Reversi, Sudoku (generated, unique solutions), Minesweeper, 2048, Tower of Hanoi, Memory Match, Klondike Solitaire.
+## What is in it
 
-## Planned
-Scrabble, Mahjong, Nonograms, Crosswords, Boggle, Jigsaw, Riddles. See `/roadmap`.
+- **Learn French** (`/french`): a daily duel on SM-2 spaced repetition, a conjugation engine (présent, passé composé, futur simple, imparfait, 33 verbs), dictation using the browser's French voice, le/la speed rounds, sentence building, XP, ranks and a streak. Progress lives in `localStorage`; export and import from the Progress screen.
+- **Games**: chess, Go, Reversi, Sudoku, Minesweeper, 2048, Tower of Hanoi, Memory and Solitaire are playable, each with its laws, how strong players think and daily drills. The rest of the roadmap runs through 2027.
+- **Phone app**: a PWA (manifest, icons, service worker). Open the site on a phone and choose Install app or Add to Home screen.
 
-## Stack and language plan
-- Next.js 14 (App Router), TypeScript, Tailwind. Deploy on Vercel.
-- TypeScript runs every board today.
-- C++ and Rust for strong engines later (chess bitboards, Go MCTS, Scrabble GADDAG). Rust compiles to WASM so the same engine runs in the browser.
-- Python for solvers, word lists, and self-play / ML experiments.
+## Develop
 
-## Run
-```
+```bash
 npm install
-npm run dev   # http://localhost:3020
+npm run dev      # http://localhost:3020
+npm run typecheck
+npm run build
 ```
-Add a game: put its data in `src/lib/games.ts`, a component in `src/components/games/`, register it in `src/components/games/index.tsx`, set `playable: true`.
+
+Next.js 14 (App Router), TypeScript, Tailwind. The French content lives in `src/lib/french/`.
+
+## Android APK
+
+The site is a valid PWA, so an APK can be generated from it with [PWABuilder](https://www.pwabuilder.com): enter the live URL, choose Android, download the package.
+
+## Notes
+
+- Word lists and sentences were written by hand. A native French speaker should skim them once.
+- Engines in C++ and Rust (compiled to WASM) are planned for chess and Reversi; the TypeScript versions are the fallback.
