@@ -1,0 +1,17 @@
+{
+  "name": "arrakis-arena-android",
+  "private": true,
+  "description": "Android app for Arrakis Arena. Built by .github/workflows/android.yml; see android-app/README.md.",
+  "scripts": {
+    "assets": "capacitor-assets generate --android --iconBackgroundColor '#140a05' --iconBackgroundColorDark '#140a05' --splashBackgroundColor '#140a05' --splashBackgroundColorDark '#140a05'"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/app": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^7.0.0"
+  }
+}

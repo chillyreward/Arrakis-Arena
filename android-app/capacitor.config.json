@@ -1,0 +1,12 @@
+{
+  "appId": "app.arrakisarena.lenny",
+  "appName": "Arrakis Arena",
+  "webDir": "www",
+  "server": {
+    "url": "https://arrakis-arena.vercel.app",
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#140a05"
+  }
+}
