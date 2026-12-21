@@ -1,0 +1,153 @@
+import type { Unit } from "./types";
+
+/** The Artificial Intelligence option: the units of the major. */
+export const AI: Unit[] = [
+  {
+    code: "CMT 442", slug: "cmt-442", title: "Neural Networks", credits: 3, term: "ai",
+    what: "Networks of simple units that learn by adjusting weights: perceptrons, multilayer networks, backpropagation, and the architectures of deep learning (convolutional, recurrent, attention), with how to train them well.",
+    why: "The heart of your major and of modern AI. Understand this to the level of deriving and implementing it yourself, and research papers become readable.",
+    expect: [
+      "Derivations: the perceptron rule, backpropagation through a small network by hand, the gradient of softmax with cross-entropy.",
+      "Calculations: forward pass through a tiny network with given weights; output size of a convolution layer.",
+      "Concepts: activation functions, vanishing gradients, overfitting and regularisation, optimisers.",
+      "Probably a practical assignment in Python (NumPy, then PyTorch or Keras).",
+    ],
+    topics: [
+      { title: "Foundations", points: ["The artificial neuron, activation functions", "Perceptron and its convergence; why XOR needs a hidden layer", "Universal approximation (what it does and does not say)"] },
+      { title: "Learning", points: ["Loss functions: squared error, cross-entropy", "Backpropagation and the chain rule; computational graphs", "Gradient descent, momentum, RMSProp, Adam; learning-rate schedules"] },
+      { title: "Training well", points: ["Initialisation (Xavier, He)", "Vanishing and exploding gradients", "Regularisation: weight decay, dropout, early stopping, data augmentation", "Batch normalisation and layer normalisation"] },
+      { title: "Architectures", points: ["Convolutional networks: convolution, padding, stride, pooling; LeNet to ResNet", "Recurrent networks, LSTM, GRU", "Attention and transformers", "Autoencoders; an outline of generative models"] },
+      { title: "Classical networks", points: ["Hopfield networks", "Self-organising maps", "Radial basis function networks"] },
+    ],
+    books: [
+      { title: "Neural Networks and Deep Learning", author: "Michael Nielsen", note: "Free online. The gentlest correct introduction to backprop.", free: true },
+      { title: "Understanding Deep Learning", author: "Simon Prince", note: "Free PDF (2023). Modern, clear, beautifully illustrated.", free: true },
+      { title: "Deep Learning", author: "Ian Goodfellow, Yoshua Bengio, Aaron Courville", note: "Free online. The reference for the theory.", free: true },
+      { title: "Dive into Deep Learning", author: "Aston Zhang, Zachary Lipton, Mu Li, Alexander Smola", note: "Free, with runnable PyTorch code for every chapter.", free: true },
+      { title: "Neural Networks and Learning Machines", author: "Simon Haykin", note: "Classic text; covers the older networks (Hopfield, SOM, RBF) some syllabi still include." },
+    ],
+    watch: [
+      { channel: "3Blue1Brown", what: "The Neural Networks series: what a network is, gradient descent, backprop, transformers." },
+      { channel: "Andrej Karpathy", what: "Neural Networks: Zero to Hero. Build micrograd, then makemore, then GPT, by hand." },
+      { channel: "Stanford Online", what: "CS231n (convolutional networks) lectures." },
+      { channel: "StatQuest with Josh Starmer", what: "Neural networks and backprop, step by step with numbers." },
+      { channel: "MIT OpenCourseWare / MIT 6.S191", what: "Introduction to Deep Learning, a short modern course." },
+    ],
+    coursework: [
+      "Backprop by hand: a 2-2-1 network, one training example, every number written down; then check with code.",
+      "A NumPy multilayer network trained on MNIST to above 97% test accuracy, with a learning-curve plot.",
+      "A PyTorch CNN on CIFAR-10 with a written ablation: what dropout, batch norm and augmentation each did.",
+    ],
+    practice: [
+      "Each week: derive one gradient by hand and check it with numerical differentiation.",
+      "Implement one layer from scratch per week (linear, conv, softmax, LSTM cell, attention).",
+      "Read one classic paper a fortnight: LeNet, AlexNet, ResNet, LSTM, Adam, Dropout, Batch Norm, Transformer.",
+    ],
+    projects: [
+      { tier: "pyon", title: "Arena's Neural Networks Path", brief: "Finish it, and break the perceptron lab." },
+      { tier: "fremen", title: "micrograd", brief: "Follow Karpathy and build a scalar autograd engine and a small MLP on top." },
+      { tier: "fedaykin", title: "NumPy CNN", brief: "Convolution and pooling forward and backward in NumPy, trained on MNIST, with gradient checks." },
+      { tier: "sardaukar", title: "Kiswahili or Gĩkũyũ character model", brief: "An LSTM, then a small transformer, trained on text you gather. Compare perplexity." },
+      { tier: "kwisatz", title: "Reproduce a paper", brief: "Reproduce ResNet's depth experiment at small scale: plain versus residual networks of growing depth on CIFAR-10." },
+    ],
+    paths: ["nn", "ml"],
+  },
+  {
+    code: "CMT 439", slug: "cmt-439", title: "Distributed Machine Learning", credits: 3, term: "ai",
+    what: "Training and serving models on many machines: data, model and pipeline parallelism, parameter servers and all-reduce, synchronous versus asynchronous updates, and the systems that make it work.",
+    why: "Modern models do not fit on one GPU or train in reasonable time on one. This is where distributed systems (CMT 308) meets neural networks (CMT 442), and it is a hiring hot spot.",
+    expect: [
+      "Concepts with some calculation: communication cost of all-reduce, effective batch size, speed-up and efficiency.",
+      "Papers: expect to read and present research papers.",
+      "A practical assignment with multiple processes or GPUs (PyTorch DistributedDataParallel), possibly on a cloud or Colab.",
+    ],
+    topics: [
+      { title: "Why distribute", points: ["Data too big, model too big, time too long", "Speed-up, efficiency, Amdahl's law"] },
+      { title: "Data parallelism", points: ["Synchronous SGD, gradient all-reduce (ring all-reduce)", "Large-batch training and learning-rate scaling", "Asynchronous SGD and staleness; parameter servers"] },
+      { title: "Model parallelism", points: ["Tensor parallelism", "Pipeline parallelism and bubbles", "Memory: ZeRO and sharded optimiser states, activation checkpointing, mixed precision"] },
+      { title: "Systems", points: ["PyTorch DDP and FSDP, Horovod", "Federated learning and privacy", "Serving at scale: batching, quantisation"] },
+    ],
+    books: [
+      { title: "Designing Data-Intensive Applications", author: "Martin Kleppmann", note: "The systems background." },
+      { title: "Large Scale Distributed Deep Networks", author: "Jeffrey Dean et al., NeurIPS 2012", note: "The DistBelief paper: parameter servers and asynchronous SGD.", free: true },
+      { title: "Scaling Distributed Machine Learning with the Parameter Server", author: "Mu Li et al., OSDI 2014", note: "The parameter server design.", free: true },
+      { title: "ZeRO: Memory Optimizations Toward Training Trillion Parameter Models", author: "Samyam Rajbhandari et al., 2020", note: "How sharding optimiser state makes huge models fit.", free: true },
+      { title: "Accurate, Large Minibatch SGD: Training ImageNet in 1 Hour", author: "Priya Goyal et al., 2017", note: "The linear learning-rate scaling rule and warm-up.", free: true },
+    ],
+    watch: [
+      { channel: "PyTorch", what: "Official distributed training tutorials (DDP, FSDP)." },
+      { channel: "Stanford MLSys Seminars", what: "Talks on ML systems research." },
+      { channel: "Hugging Face", what: "Practical scaling and training talks." },
+    ],
+    coursework: [
+      "Ring all-reduce simulated with Python processes; measure time against the number of workers.",
+      "Train a CNN with PyTorch DDP on 2 processes (CPU is fine) and show identical results to single-process training with the same effective batch.",
+      "A paper presentation on ZeRO or pipeline parallelism.",
+    ],
+    practice: ["Read one systems-for-ML paper a fortnight.", "Profile every training run: where does the time go?"],
+    projects: [
+      { tier: "pyon", title: "Amdahl calculator", brief: "Speed-up against workers for a given serial fraction, plotted." },
+      { tier: "fremen", title: "Multiprocess data loading", brief: "Speed up a slow training loop with parallel data loading and measure it." },
+      { tier: "fedaykin", title: "All-reduce from scratch", brief: "Implement naive and ring all-reduce over sockets between processes and compare bandwidth use." },
+      { tier: "sardaukar", title: "Parameter server", brief: "Synchronous and asynchronous SGD with a parameter server, showing how staleness hurts convergence." },
+      { tier: "kwisatz", title: "Federated learning", brief: "Train a keyboard-style next-word model across simulated phones without centralising the data; add differential privacy noise and measure the cost." },
+    ],
+  },
+  {
+    code: "CMT 441", slug: "cmt-441", title: "Logic Programming", credits: 3, term: "ai",
+    what: "Programming by stating facts and rules and letting the computer search for proofs. Mostly Prolog: unification, resolution, backtracking, recursion over lists, and applications in symbolic AI.",
+    why: "Symbolic reasoning is returning next to neural networks (neuro-symbolic AI, program synthesis, verification). Prolog also teaches you search and recursion in a way no other language does.",
+    expect: [
+      "Writing Prolog: list predicates, recursion, accumulators, cut.",
+      "Tracing: what Prolog answers for a query and in what order, including backtracking.",
+      "Theory: first-order logic, clausal form, Horn clauses, unification, SLD resolution.",
+    ],
+    topics: [
+      { title: "Logic", points: ["Propositional and first-order logic", "Clausal form and Horn clauses", "Resolution and refutation"] },
+      { title: "Prolog", points: ["Facts, rules, queries", "Unification and the occurs check", "Backtracking and the search tree", "Lists and recursion", "Cut, negation as failure", "Arithmetic and accumulators"] },
+      { title: "Applications", points: ["Expert systems", "Parsing with definite clause grammars (DCGs)", "Puzzles and constraint logic programming (CLP(FD))"] },
+    ],
+    books: [
+      { title: "Learn Prolog Now!", author: "Patrick Blackburn, Johan Bos, Kristina Striegnitz", note: "Free online. The standard first book.", free: true },
+      { title: "Prolog Programming for Artificial Intelligence", author: "Ivan Bratko", note: "The AI-focused course text." },
+      { title: "The Art of Prolog", author: "Leon Sterling and Ehud Shapiro", note: "Deep and elegant, for after the basics." },
+      { title: "Programming in Prolog", author: "William Clocksin and Christopher Mellish", note: "The classic introduction." },
+    ],
+    watch: [{ channel: "The Power of Prolog (Markus Triska)", what: "Modern Prolog, constraints and how to think declaratively." }, { channel: "Computerphile", what: "Logic and unification episodes." }],
+    coursework: ["Family-tree and list exercises with traced queries.", "A small expert system (diagnose a car fault, recommend a unit to study).", "Solve Sudoku and the N-queens puzzle with CLP(FD), and compare with Arena's Dancing Links solver."],
+    practice: ["Ten Prolog list problems a week (the 99 Prolog Problems).", "Trace three queries by hand each week."],
+    projects: [
+      { tier: "pyon", title: "SWI-Prolog every day", brief: "Install SWI-Prolog and do Learn Prolog Now! chapters 1 to 6." },
+      { tier: "fremen", title: "Expert system", brief: "A course advisor that recommends Arena School units from your answers." },
+      { tier: "fedaykin", title: "Sudoku in 15 lines", brief: "Sudoku with CLP(FD); time it against the DLX solver on Arena's 120 puzzles." },
+      { tier: "sardaukar", title: "A Prolog interpreter", brief: "Write unification and SLD resolution in TypeScript or Rust, and run family-tree programs." },
+      { tier: "kwisatz", title: "Kiswahili grammar parser", brief: "A DCG that parses and generates simple Kiswahili sentences with noun-class agreement (get a native speaker to check it)." },
+    ],
+  },
+  {
+    code: "CMT 445", slug: "cmt-445", title: "Business Intelligence", credits: 3, term: "ai",
+    what: "Turning an organisation's data into decisions: data warehouses, dimensional modelling, ETL, OLAP, dashboards and analytics.",
+    why: "Most companies meet AI through their BI stack. Dimensional modelling and clean pipelines are also what make ML features trustworthy.",
+    expect: ["Design questions: a star schema for a given business, facts and dimensions.", "OLAP operations: roll-up, drill-down, slice, dice, pivot.", "ETL concepts and a tool-based practical (Power BI, Tableau or similar)."],
+    topics: [
+      { title: "Warehousing", points: ["OLTP versus OLAP", "Inmon versus Kimball", "Star and snowflake schemas, facts, dimensions, grain", "Slowly changing dimensions"] },
+      { title: "Pipelines", points: ["ETL and ELT", "Data quality"] },
+      { title: "Analysis", points: ["OLAP cubes and operations", "KPIs and dashboards", "Descriptive, predictive and prescriptive analytics"] },
+    ],
+    books: [
+      { title: "The Data Warehouse Toolkit, 3rd edition", author: "Ralph Kimball and Margy Ross", note: "The book on dimensional modelling." },
+      { title: "Business Intelligence, Analytics, and Data Science: A Managerial Perspective", author: "Ramesh Sharda, Dursun Delen, Efraim Turban", note: "Course-shaped overview." },
+      { title: "Storytelling with Data", author: "Cole Nussbaumer Knaflic", note: "How to make charts that people understand." },
+    ],
+    watch: [{ channel: "Guy in a Cube", what: "Power BI, practical and current." }, { channel: "Alex The Analyst", what: "SQL, Power BI and analytics projects." }],
+    coursework: ["Design a star schema for a supermarket chain, with grain stated.", "Build an ETL from raw CSVs to a warehouse in PostgreSQL or DuckDB.", "A dashboard with five KPIs and a written interpretation."],
+    practice: ["Redesign one bad chart a week."],
+    projects: [
+      { tier: "pyon", title: "Star schema drills", brief: "Five businesses, one star schema each." },
+      { tier: "fremen", title: "Chama dashboard", brief: "A BI dashboard over Akibora's data model." },
+      { tier: "fedaykin", title: "dbt project", brief: "A tested ELT pipeline with dbt and DuckDB." },
+      { tier: "sardaukar", title: "Forecasting in BI", brief: "Add a demand forecast with prediction intervals to a dashboard." },
+      { tier: "kwisatz", title: "Self-serve analytics", brief: "A natural-language question box over a warehouse that writes SQL, shows it, and refuses when unsure." },
+    ],
+  },
+];

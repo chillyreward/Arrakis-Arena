@@ -4,7 +4,8 @@ import { ALL_PATHS } from "@/lib/teach/paths";
 export const metadata = { title: "Paths" };
 const GROUPS: { title: string; blurb: string; ids: string[] }[] = [
   { title: "Games and languages", blurb: "Learn by doing, with a correction for every mistake.", ids: ["chess", "french"] },
-  { title: "Machines that learn and move", blurb: "Research-level foundations, with labs you can break.", ids: ["ml", "robotics"] },
+  { title: "Machines that learn and move", blurb: "Research-level foundations, with labs you can break.", ids: ["ml", "nn", "robotics", "quantum"] },
+  { title: "The degree", blurb: "Core units of the School, taught as lessons.", ids: ["dsa", "os", "sql", "web", "java"] },
   { title: "Read the code", blurb: "How this very app works, taught from its own source.", ids: ["codelab"] },
 ];
 export default function PathsIndex() {

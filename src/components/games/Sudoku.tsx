@@ -4,18 +4,22 @@ import { Btn, Panel, Stat } from "./ui";
 import bank from "@/lib/games/sudoku-bank.json";
 import { boxOf, candidates, colOf, conflicts, nextHint, peersOf, rowOf, type Hint } from "@/lib/games/sudoku-logic";
 import { loadSudoku, type SudokuWasm } from "@/lib/engines/wasm";
+import LevelPicker, { useTier } from "./LevelPicker";
+import type { TierId } from "@/lib/levels/tiers";
 
 type Grade = "singles" | "pairs" | "hard";
-const GRADES: { id: Grade; label: string; blurb: string }[] = [
-  { id: "singles", label: "Easy", blurb: "Solvable with singles only" },
-  { id: "pairs", label: "Medium", blurb: "Needs pairs or locked candidates" },
-  { id: "hard", label: "Hard", blurb: "Needs more than those" },
-];
+/** Which puzzles each tier deals, and which aids it allows. */
+const CFG: Record<TierId, { grade: Grade; aids: boolean; maxErrs: number }> = {
+  pyon: { grade: "singles", aids: true, maxErrs: Infinity }, fremen: { grade: "pairs", aids: true, maxErrs: Infinity },
+  fedaykin: { grade: "hard", aids: true, maxErrs: Infinity }, sardaukar: { grade: "hard", aids: false, maxErrs: Infinity },
+  kwisatz: { grade: "hard", aids: false, maxErrs: 3 },
+};
 const digits = (s: string) => Array.from(s, (c) => +c);
 const pick = (g: Grade) => { const list = bank.grades[g]; return list[Math.floor(Math.random() * list.length)]; };
 
 export default function Sudoku() {
-  const [grade, setGrade] = useState<Grade>("singles");
+  const [tier, setTier] = useTier("sudoku");
+  const cfg = CFG[tier];
   const [d, setD] = useState<{ puzzle: number[]; sol: number[] } | null>(null);
   const [g, setG] = useState<number[]>([]);
   const [sel, setSel] = useState<number | null>(null);
@@ -30,18 +34,18 @@ export default function Sudoku() {
   useEffect(() => { loadSudoku().then(setWasm).catch(() => setWasm(null)); }, []);
   const start = useCallback((gr: Grade) => {
     const p = pick(gr);
-    setGrade(gr); setD({ puzzle: digits(p.puzzle), sol: digits(p.solution) }); setG(digits(p.puzzle));
+    setD({ puzzle: digits(p.puzzle), sol: digits(p.solution) }); setG(digits(p.puzzle));
     setSel(null); setNotes({}); setHint(null); setHints(0); setErrs(0); setMsg("");
   }, []);
-  useEffect(() => { start("singles"); }, [start]);
+  useEffect(() => { start(cfg.grade); }, [start, cfg.grade, tier]);
 
   const put = useCallback((v: number) => {
-    if (sel === null || !d || d.puzzle[sel]) return;
+    if (sel === null || !d || d.puzzle[sel] || errs >= cfg.maxErrs) return;
     setHint(null); setMsg("");
     if (!pen && v) { setNotes((n) => { const s = new Set(n[sel] ?? []); s.has(v) ? s.delete(v) : s.add(v); return { ...n, [sel]: [...s] }; }); return; }
     setG((old) => { const n = [...old]; n[sel] = v; return n; });
     if (v && v !== d.sol[sel]) setErrs((e) => e + 1);
-  }, [sel, d, pen]);
+  }, [sel, d, pen, errs, cfg.maxErrs]);
 
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
@@ -55,6 +59,7 @@ export default function Sudoku() {
   const bad = useMemo(() => conflicts(g), [g]);
   if (!d) return <Panel><p className="text-ash">Dealing…</p></Panel>;
   const solved = g.every((v, i) => v === d.sol[i]);
+  const failed = errs >= cfg.maxErrs;
 
   const getHint = () => {
     const h = nextHint(g);
@@ -73,17 +78,18 @@ export default function Sudoku() {
 
   return (
     <Panel>
-      <div className="flex flex-wrap justify-center gap-2" role="group" aria-label="Difficulty">
-        {GRADES.map((x) => <Btn key={x.id} active={grade === x.id} onClick={() => start(x.id)}>{x.label}</Btn>)}
+      <LevelPicker game="sudoku" value={tier} onChange={setTier} />
+      <div className="flex flex-wrap justify-center gap-2">
+        <Btn onClick={() => start(cfg.grade)}>New puzzle</Btn>
         <Btn active={!pen} onClick={() => setPen(!pen)}>{pen ? "Pen" : "Notes"}</Btn>
-        <Btn onClick={getHint}>Hint</Btn>
-        <Btn onClick={check}>Check</Btn>
+        {cfg.aids && <Btn onClick={getHint}>Hint</Btn>}
+        {cfg.aids && <Btn onClick={check}>Check</Btn>}
       </div>
-      <p className="text-xs text-ash">{GRADES.find((x) => x.id === grade)!.blurb} · puzzles have exactly one solution, checked by a C++ solver</p>
-      <div className="flex gap-3"><Stat k="Mistakes" v={errs} /><Stat k="Hints" v={hints} /></div>
+      <p className="text-xs text-ash">Every puzzle has exactly one solution, checked by a C++ solver.</p>
+      <div className="flex gap-3">{(cfg.aids || cfg.maxErrs !== Infinity) && <Stat k="Mistakes" v={cfg.maxErrs === Infinity ? errs : `${errs} of ${cfg.maxErrs}`} />}{cfg.aids && <Stat k="Hints" v={hints} />}</div>
       <div className="grid grid-cols-9 border-2 border-dune" role="grid" aria-label="Sudoku board">
         {g.map((v, i) => {
-          const r = rowOf(i), c = colOf(i), given = !!d.puzzle[i], wrong = !!v && (v !== d.sol[i] || bad.has(i));
+          const r = rowOf(i), c = colOf(i), given = !!d.puzzle[i], wrong = cfg.aids && !!v && (v !== d.sol[i] || bad.has(i));
           const same = !!selDigit && v === selDigit;
           return (
             <button key={i} role="gridcell" onClick={() => setSel(i)} aria-label={`row ${r + 1} column ${c + 1}${v ? ` ${v}` : " empty"}${given ? " given" : ""}`}
@@ -95,9 +101,10 @@ export default function Sudoku() {
       </div>
       <div className="flex flex-wrap justify-center gap-1.5">{[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => <Btn key={n} onClick={() => put(n)}>{n}</Btn>)}<Btn onClick={() => put(0)}>Erase</Btn></div>
       <div aria-live="polite" className="min-h-[3rem] max-w-md text-center text-sm text-sand">
-        {hint ? <p><b className="text-flame">{hint.kind === "naked" ? "Only one digit fits." : "Only one place left."}</b> {hint.why} Put <b>{hint.digit}</b> there.</p> : msg ? <p>{msg}</p> : sel !== null && !g[sel] && !d.puzzle[sel] ? <p className="text-ash">Candidates here: {cand.join(" ") || "none, so something earlier is wrong"}</p> : null}
+        {hint ? <p><b className="text-flame">{hint.kind === "naked" ? "Only one digit fits." : "Only one place left."}</b> {hint.why} Put <b>{hint.digit}</b> there.</p> : msg ? <p>{msg}</p> : cfg.aids && sel !== null && !g[sel] && !d.puzzle[sel] ? <p className="text-ash">Candidates here: {cand.join(" ") || "none, so something earlier is wrong"}</p> : null}
       </div>
-      {solved && <p className="font-display text-2xl text-flame">Solved with {errs} mistakes and {hints} hints. Mentat approved.</p>}
+      {solved && <p className="font-display text-2xl text-flame">Solved with {errs} mistakes{cfg.aids ? ` and ${hints} hints` : ""}. Mentat approved.</p>}
+      {failed && !solved && <p className="font-display text-2xl text-flame">Three wrong digits. The Kwisatz path forgives nothing. New puzzle?</p>}
     </Panel>
   );
 }
