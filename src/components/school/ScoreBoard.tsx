@@ -11,8 +11,8 @@ const Pill = ({ s }: { s: Summary }) => (
   <dl className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
     <div><dt className="inline text-ash">Mean </dt><dd className="inline font-mono text-bone">{fmt(s.mean)}%</dd></div>
     <div><dt className="inline text-ash">Weighted </dt><dd className="inline font-mono text-bone">{fmt(s.weighted)}%</dd></div>
-    <div><dt className="inline text-ash">GPA </dt><dd className="inline font-mono text-flame">{fmt(s.gpa, 2)}</dd></div>
-    <div><dt className="inline text-ash">US-style </dt><dd className="inline font-mono text-sand">{fmt(s.gpaFine, 2)}</dd></div>
+    <div><dt className="inline text-ash">GPA </dt><dd className="inline font-mono text-flame">{fmt(s.gpaFine, 2)}</dd></div>
+    <div><dt className="inline text-ash">4-point </dt><dd className="inline font-mono text-sand">{fmt(s.gpa, 2)}</dd></div>
     <div><dt className="inline text-ash">Units </dt><dd className="inline font-mono text-bone">{s.units}</dd></div>
   </dl>
 );
@@ -48,7 +48,7 @@ export default function ScoreBoard() {
         <div>
           <p className="text-sm text-dune">Whole degree so far</p>
           <p className="font-display text-5xl text-bone">{fmt(avg)}%</p>
-          <p className="text-sm text-sand">{avg === null ? "Enter your first mark below." : `${classFor(avg)} · GPA ${fmt(overall.gpa, 2)} of 4.0 · ${overall.units} units, ${overall.credits} credits`}</p>
+          <p className="text-sm text-sand">{avg === null ? "Enter your first mark below." : `${classFor(avg)} · GPA ${fmt(overall.gpaFine, 2)} of 4.0 (4-point ${fmt(overall.gpa, 2)}) · ${overall.units} units, ${overall.credits} credits`}</p>
           <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label="Average used for the class and the target">
             {([["mean", "Plain mean"], ["weighted", "Credit-weighted"]] as [Basis, string][]).map(([b, l]) => <button key={b} role="radio" aria-checked={basis === b} onClick={() => setBasis(b)} className={`min-h-11 rounded-full border px-3 text-xs ${basis === b ? "border-flame bg-flame text-night" : "border-ridge text-sand"}`}>{l}</button>)}
           </div>
@@ -102,8 +102,8 @@ export default function ScoreBoard() {
       <section className="text-sm text-ash">
         <h2 className="text-lg text-dune">How it is worked out</h2>
         <p className="mt-1"><b className="text-sand">Plain mean</b> is the average of your unit percentages. <b className="text-sand">Credit-weighted</b> counts a 5-credit unit five times and a 2-credit unit twice. Pick the one your faculty uses for the class of degree; the target follows the same choice. Marks of 70 and above are First Class, 60 to 69.99 Upper Second, 50 to 59.99 Lower Second, 40 to 49.99 Pass.</p>
-        <p className="mt-2"><b className="text-sand">GPA</b> converts each unit to points and weights by credits: {BANDS.map((b) => `${b.letter} ${b.min}+ = ${b.points.toFixed(1)}`).join(", ")}. Example: 72 in a 3-credit unit and 65 in a 5-credit unit give (4×3 + 3×5) / 8 = 3.38.</p>
-        <p className="mt-2"><b className="text-sand">US-style</b> is a finer conversion some US graduate schools publish for Kenyan marks: {FINE.map((b) => `${b.min}+ = ${b.points}`).join(", ")}. Universities and WES each convert in their own way, so on applications quote your percentage and class, and treat both GPAs as estimates.</p>
+        <p className="mt-2"><b className="text-sand">GPA</b> converts each unit to points and weights by credits: {FINE.map((b) => `${b.min}+ = ${b.points}`).join(", ")}. Example: 72 in a 3-credit unit and 67 in a 5-credit unit give (4.0×3 + 3.7×5) / 8 = 3.81.</p>
+        <p className="mt-2"><b className="text-sand">4-point</b> is the plain version where each letter is a whole point: {BANDS.map((b) => `${b.letter} ${b.min}+ = ${b.points.toFixed(1)}`).join(", ")}. Universities and WES each convert Kenyan marks their own way, so on applications quote your percentage and class too.</p>
         <p className="mt-2">Type marks exactly as on your transcript. A 69.5 stays a B here unless the transcript shows 70.</p>
         <p className="mt-2">Marks are saved on this device and included in Arena backups. The AI option units sit in Year 4, Semester I until you move them.</p>
       </section>
