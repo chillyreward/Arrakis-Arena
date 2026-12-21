@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { TERMS, UNITS, unitBySlug } from "@/lib/school";
 import { getPath } from "@/lib/teach/paths";
 import { TIERS, tierById } from "@/lib/levels/tiers";
-import { Checklist } from "@/components/school/Progress";
+import { Checklist, UnitScore } from "@/components/school/Progress";
 
 export function generateStaticParams() { return UNITS.map((u) => ({ slug: u.slug })); }
 export function generateMetadata({ params }: { params: { slug: string } }) { const u = unitBySlug(params.slug); return { title: u ? `${u.code === "Track" ? "" : u.code + " "}${u.title}` : "School" }; }
@@ -21,6 +21,7 @@ export default function UnitPage({ params }: { params: { slug: string } }) {
       <Link href="/school" className="text-sm text-dune hover:text-flame">← School</Link>
       <p className="mt-6 text-sm text-dune">{term.title}{u.credits ? ` · ${u.credits} credits` : ""}</p>
       <h1 className="mt-1 text-5xl text-bone sm:text-6xl">{u.code !== "Track" && <span className="mr-3 font-mono text-2xl text-flame sm:text-3xl">{u.code}</span>}{u.title}</h1>
+      {u.credits && u.term !== "track" ? <div className="mt-8 max-w-3xl"><UnitScore slug={u.slug} credits={u.credits} defaultTerm={u.takenIn ?? u.term} /></div> : null}
       <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,1fr)_16rem]">
         <div className="space-y-14">
           <section aria-labelledby="what" className="space-y-4">

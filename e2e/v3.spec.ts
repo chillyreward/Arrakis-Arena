@@ -63,3 +63,13 @@ test("Campaign, levels, mnemonics, install pages", async ({ page }) => {
   await page.goto("/drills"); await expect(page.getByText(/Put them in order/)).toBeVisible();
   await page.goto("/install"); await expect(page.getByRole("img", { name: /QR code/ })).toBeVisible();
 });
+
+test("Score box on a unit page feeds the Scoreboard", async ({ page }) => {
+  await page.goto("/school/cmt-210");
+  await page.getByLabel("Your final mark").fill("67.5");
+  await expect(page.getByText(/^3\.74-point 3\.0$/)).toBeVisible();      // 65–69 → 3.7 (plain 4-point: B = 3.0)
+  await expect(page.getByText(/adds 18\.5 of 20 possible grade points/)).toBeVisible(); // 3.7 × 5
+  await page.goto("/school/scores");
+  await expect(page.getByLabel("Score for CMT 210, percent")).toHaveValue("67.5");
+  await expect(page.getByText(/GPA 3\.70 of 4\.0/)).toBeVisible();
+});
