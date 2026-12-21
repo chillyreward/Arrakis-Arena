@@ -20,7 +20,8 @@ jobs:
         with: { node-version: 20 }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
-      - uses: android-actions/setup-android@v3
+      # GitHub's ubuntu-latest image ships the Android SDK with licences accepted (ANDROID_HOME is set).
+      - run: echo "Android SDK at $ANDROID_HOME" && ls "$ANDROID_HOME/platforms" | tail -3
       # Keep the same signing key between builds so a new APK installs over the old one (Android refuses an update
       # signed by a different key). If the cache is ever lost, uninstall the old app first; back up Arena before that.
       - name: Restore signing key
