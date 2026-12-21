@@ -1,57 +1,96 @@
 "use client";
 import { Chess, type Square } from "chess.js";
 import { useEffect, useRef, useState } from "react";
-import { Btn, Panel, Stat } from "./ui";
-const V: Record<string, number> = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
-const GL: Record<string, string> = { wp: "♟", wn: "♞", wb: "♝", wr: "♜", wq: "♛", wk: "♚", bp: "♟", bn: "♞", bb: "♝", br: "♜", bq: "♛", bk: "♚" };
-const evalB = (c: Chess) => { let s = 0; for (const r of c.board()) for (const p of r) if (p) s += (p.color === "w" ? 1 : -1) * V[p.type]; return s; };
-function search(c: Chess, d: number, a: number, b: number, max: boolean): number {
-  if (d === 0 || c.isGameOver()) { if (c.isCheckmate()) return max ? -99999 - d : 99999 + d; if (c.isDraw()) return 0; return evalB(c); }
-  const ms = c.moves({ verbose: true }).sort((x, y) => (y.captured ? 1 : 0) - (x.captured ? 1 : 0));
-  let best = max ? -Infinity : Infinity;
-  for (const m of ms) { c.move(m); const v = search(c, d - 1, a, b, !max); c.undo(); if (max) { best = Math.max(best, v); a = Math.max(a, v); } else { best = Math.min(best, v); b = Math.min(b, v); } if (b <= a) break; }
-  return best;
-}
+import Board, { type Mark } from "@/components/teach/Board";
+import { explainIllegal } from "@/lib/chess/explain";
+import { judgeMove, scoreMoves, type Judgement } from "@/lib/chess/engine";
+import { addMistake, logActivity } from "@/lib/store/api";
+
+const LEVELS = [{ n: "Apprentice", d: 1, spread: 160 }, { n: "Mentat", d: 2, spread: 40 }, { n: "Kwisatz", d: 3, spread: 0 }];
+const btn = "min-h-11 rounded-full border px-4 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-flame";
+const VERDICT: Record<string, string> = { inaccuracy: "Inaccuracy", mistake: "Mistake", blunder: "Blunder" };
+
+/** Play White against a bot. Illegal taps are explained, and weak moves are flagged with a reason and saved as drills. */
 export default function ChessGame() {
-  const g = useRef(new Chess());
-  const [, bump] = useState(0);
-  const [sel, setSel] = useState<Square | null>(null);
-  const [depth, setDepth] = useState(2);
-  const [log, setLog] = useState<string[]>([]);
-  const c = g.current;
-  const refresh = () => { setLog(c.history()); bump((n) => n + 1); };
-  const botMove = () => {
-    if (c.isGameOver()) return;
-    let best: string | null = null, bv = Infinity;
-    for (const m of c.moves({ verbose: true }).sort(() => Math.random() - 0.5)) { c.move(m); const v = search(c, depth - 1, -Infinity, Infinity, true); c.undo(); if (v < bv) { bv = v; best = m.san; } }
-    if (best) c.move(best); refresh();
+  const [fen, setFen] = useState(new Chess().fen());
+  const [level, setLevel] = useState(1);
+  const [note, setNote] = useState<{ tone: "info" | "bad" | "good"; text: string } | null>(null);
+  const [targets, setTargets] = useState<Square[]>([]);
+  const [marks, setMarks] = useState<Record<string, Mark>>({});
+  const [last, setLast] = useState<{ from: string; to: string } | null>(null);
+  const [thinking, setThinking] = useState(false);
+  const [flagged, setFlagged] = useState(0);
+  const [undo, setUndo] = useState<string | null>(null);
+  const logged = useRef(false);
+  const gen = useRef(0);
+  const c = new Chess(fen);
+  const over = c.isGameOver();
+
+  useEffect(() => {
+    if (over && !logged.current) { logged.current = true; void logActivity("game", "Chess vs the bot"); }
+  }, [over]);
+
+  const reset = () => { gen.current++; setThinking(false); setFen(new Chess().fen()); setNote(null); setTargets([]); setMarks({}); setLast(null); setFlagged(0); setUndo(null); logged.current = false; };
+
+  const botMove = (from: string) => {
+    setThinking(true);
+    const my = gen.current;
+    setTimeout(() => {
+      if (my !== gen.current) return;
+      const g = new Chess(from);
+      if (g.isGameOver()) { setThinking(false); return; }
+      const L = LEVELS[level];
+      const scored = scoreMoves(from, L.d);
+      const pool = scored.filter((s) => s.score >= scored[0].score - L.spread);
+      const pick = pool[Math.floor(Math.random() * pool.length)].move;
+      g.move(pick);
+      setFen(g.fen()); setLast({ from: pick.from, to: pick.to }); setThinking(false);
+    }, 60);
   };
-  const click = (sq: Square) => {
-    if (c.turn() !== "w" || c.isGameOver()) return;
-    if (sel) {
-      const m = c.moves({ square: sel, verbose: true }).find((x) => x.to === sq);
-      if (m) { c.move({ from: sel, to: sq, promotion: "q" }); setSel(null); refresh(); setTimeout(botMove, 250); return; }
+
+  const attempt = (from: Square, to: Square, promotion?: "q" | "r" | "b" | "n") => {
+    if (thinking || over) return;
+    setTargets([]); setUndo(null);
+    const why = explainIllegal(fen, from, to);
+    if (why) {
+      setMarks(from === to ? {} : { [to]: "bad" }); setTargets(why.legalTargets);
+      setNote({ tone: "bad", text: why.reason + (why.legalTargets.length ? " The dots show where this piece can go." : "") });
+      return;
     }
-    const p = c.get(sq); setSel(p && p.color === "w" ? sq : null);
+    const before = fen;
+    const j: Judgement | null = judgeMove(before, from, to, promotion);
+    const g = new Chess(before);
+    const m = g.move({ from, to, promotion });
+    setFen(g.fen()); setLast({ from, to }); setMarks({});
+    if (j && j.verdict !== "good") {
+      const good = scoreMoves(before, 3);
+      const bests = good.filter((s) => s.score >= good[0].score - 30).map((s) => s.move.san).slice(0, 4);
+      setNote({ tone: "bad", text: `${VERDICT[j.verdict]}: ${j.reason}${j.verdict === "inaccuracy" ? "" : ` A better move was ${j.best.san}.`}` });
+      if (j.verdict !== "inaccuracy") {
+        setFlagged((n) => n + 1); setUndo(before);
+        void addMistake(`pos:${before}:${from}${to}`, "positions", { fen: before, best: bests, reason: j.reason, played: m.san });
+      }
+    } else setNote(j ? { tone: "good", text: `${m.san}: a sound move.` } : null);
+    if (!g.isGameOver()) botMove(g.fen());
   };
-  useEffect(() => () => void 0, []);
-  const legal = sel ? c.moves({ square: sel, verbose: true }).map((m) => m.to) : [];
-  const status = c.isCheckmate() ? (c.turn() === "w" ? "Checkmate. The bot wins." : "Checkmate. You win.") : c.isDraw() ? "Draw." : c.inCheck() ? "Check!" : c.turn() === "w" ? "Your move (white)." : "Bot thinking…";
-  const files = "abcdefgh";
+
+  const status = c.isCheckmate() ? (c.turn() === "w" ? "Checkmate. The bot wins." : "Checkmate. You win.") : c.isStalemate() ? "Stalemate: a draw." : c.isDraw() ? "A draw." : c.inCheck() ? "Check! Get out of it." : thinking ? "The bot is thinking…" : "Your move (White).";
   return (
-    <Panel>
-      <div className="flex flex-wrap items-center justify-center gap-2">{[["Apprentice", 1], ["Mentat", 2], ["Kwisatz", 3]].map(([n, d]) => <Btn key={n} active={depth === d} onClick={() => setDepth(d as number)}>{n}</Btn>)}<Btn onClick={() => { c.reset(); setSel(null); refresh(); }}>New game</Btn><Btn onClick={() => { c.undo(); c.undo(); setSel(null); refresh(); }}>Take back</Btn></div>
-      <div className="grid grid-cols-8 overflow-hidden rounded-xl border-2 border-dune">
-        {c.board().map((row, r) => row.map((p, f) => {
-          const sq = (files[f] + (8 - r)) as Square, dark = (r + f) % 2 === 1;
-          return <button key={sq} onClick={() => click(sq)} aria-label={sq} className={`relative flex h-10 w-10 items-center justify-center text-3xl sm:h-14 sm:w-14 sm:text-4xl ${dark ? "bg-[#8a5a2b]" : "bg-[#e6cfa3]"} ${sel === sq ? "!bg-flame" : ""}`}>
-            {p && <span className={p.color === "w" ? "text-[#fffaf0] [text-shadow:0_0_2px_#000,0_1px_2px_#000]" : "text-night"}>{GL[p.color + p.type]}</span>}
-            {legal.includes(sq) && <span className="absolute h-3 w-3 rounded-full bg-fremen/70" />}
-          </button>;
-        }))}
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,34rem)_1fr]">
+      <Board fen={fen} onAttempt={attempt} marks={marks} showTargets={targets} last={last} disabled={thinking || over} />
+      <div className="space-y-4">
+        <p className="text-2xl text-bone" aria-live="polite">{status}</p>
+        <div className="flex flex-wrap gap-2">
+          {LEVELS.map((l, i) => <button key={l.n} onClick={() => setLevel(i)} aria-pressed={level === i} className={`${btn} ${level === i ? "border-flame bg-flame text-night" : "border-ridge bg-dusk text-sand hover:border-flame"}`}>{l.n}</button>)}
+          <button onClick={reset} className={`${btn} border-ridge bg-dusk text-sand hover:border-flame`}>New game</button>
+        </div>
+        <div className="min-h-[5rem]" aria-live="polite">
+          {note && <p className={`rounded-xl border px-4 py-3 text-sm text-bone ${note.tone === "bad" ? "border-[#D9534F]/60 bg-[#D9534F]/10" : note.tone === "good" ? "border-[#5BB37A]/60 bg-[#5BB37A]/10" : "border-ridge bg-dusk"}`}>{note.text}</p>}
+        </div>
+        {undo && !thinking && !over && <button className={`${btn} border-ridge bg-dusk text-sand hover:border-flame`} onClick={() => { setFen(undo); setUndo(null); setNote({ tone: "info", text: "Take it back and try another move." }); setLast(null); }}>Take that move back</button>}
+        <p className="text-sm text-dune">{flagged ? `${flagged} ${flagged === 1 ? "position" : "positions"} saved to your drills.` : "Mistakes and blunders are saved to your drills so you can practise the right move later."}</p>
+        <p className="max-w-md font-mono text-xs text-ash">{c.history().slice(-14).join(" ")}</p>
       </div>
-      <div className="flex gap-3"><Stat k="Status" v={status} /><Stat k="Moves" v={Math.ceil(log.length / 2)} /></div>
-      <p className="max-w-md text-center font-mono text-xs text-ash">{log.slice(-12).join(" ")}</p>
-    </Panel>
+    </div>
   );
 }
