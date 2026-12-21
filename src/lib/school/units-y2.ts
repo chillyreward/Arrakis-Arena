@@ -47,7 +47,7 @@ export const Y2S2: Unit[] = [
     ],
   },
   {
-    code: "MAT 262", slug: "mat-262", title: "Probability and Statistics", credits: 3, term: "y2s2",
+    code: "MAT 262", slug: "mat-262", title: "Probability and Statistics", credits: 3, term: "y2s2", takenIn: "y2s1",
     what: "How to reason under uncertainty: probability rules, random variables and their distributions, and statistics, which turns data into estimates and decisions with known error.",
     why: "This is the most important unit on your timetable for machine learning. A model is a probability distribution; a loss is usually a negative log-likelihood; evaluation is a statistical estimate with a confidence interval. Without this unit ML is a bag of tricks.",
     expect: [

@@ -345,7 +345,7 @@ export const Y2S1: Unit[] = [
     ],
   },
   {
-    code: "MAT 101", slug: "mat-101", title: "Differential Calculus", credits: 3, term: "y2s1",
+    code: "MAT 101", slug: "mat-101", title: "Differential Calculus", credits: 3, term: "y2s1", takenIn: "y2s2",
     what: "Limits, continuity and derivatives: how functions change, the rules for differentiating, and applications to rates, optimisation and curve sketching.",
     why: "Gradient descent is differentiation. Backpropagation is the chain rule. This is how every model learns.",
     expect: ["Limits and continuity; derivatives from first principles.", "Product, quotient and chain rules; implicit differentiation.", "Applications: maxima and minima, related rates, curve sketching."],
@@ -480,6 +480,32 @@ export const Y2S1: Unit[] = [
       { tier: "fedaykin", title: "Serverless API", brief: "An API on serverless functions with a cost estimate." },
       { tier: "sardaukar", title: "GPU in the cloud", brief: "Train a model on a rented GPU and shut it down automatically." },
       { tier: "kwisatz", title: "Kubernetes", brief: "Deploy a model server on Kubernetes with autoscaling." },
+    ],
+  },
+  {
+    code: "PHY 205", slug: "phy-205", title: "Digital Computer Electronics", credits: 3, term: "y2s1", // TODO(Lenny): confirm the credit value on the timetable
+    what: "How computers are built from logic: number systems and codes, gates and Boolean algebra, simplifying with Karnaugh maps, then combinational circuits (adders, multiplexers, decoders) and sequential ones (flip-flops, registers, counters). Taught by the Physics department.",
+    why: "Hardware in theory starts here. Every CPU, GPU and robot controller is gates and flip-flops; knowing them makes computer architecture, embedded robotics and the cost of a matrix multiply concrete.",
+    expect: ["Number systems and conversions, including fractions; complements and overflow.", "Codes: BCD, Excess-3, Gray, ASCII, parity.", "Boolean algebra, canonical forms and K-maps (2 to 4 variables, don't-cares).", "Designing combinational circuits from a word description, and the basics of sequential circuits.", "A two-hour paper: a compulsory 30-mark question, then two of five 20-mark questions."],
+    topics: [
+      { title: "Numbers and codes", points: ["Binary, octal, hexadecimal, with fractions", "1's and 2's complement, overflow", "BCD, Excess-3, Gray code, ASCII, parity"] },
+      { title: "Logic", points: ["Gates and universal gates (NAND, NOR)", "Boolean laws and proofs", "Minterms, maxterms, canonical forms", "K-maps with don't-cares"] },
+      { title: "Combinational circuits", points: ["Half and full adders, subtractors", "Code converters (Gray to binary with XOR)", "Comparators, multiplexers, decoders"] },
+      { title: "Sequential circuits", points: ["SR, D, JK and T latches and flip-flops", "Registers and shift registers", "Counters"] },
+    ],
+    books: [
+      { title: "Digital Design", author: "M. Morris Mano and Michael Ciletti", note: "The standard text; its K-map and combinational chapters match this unit closely." },
+      { title: "Digital Fundamentals", author: "Thomas Floyd", note: "Gentler, with many worked examples." },
+    ],
+    watch: [{ channel: "Neso Academy", what: "Digital electronics playlist, topic by topic." }, { channel: "Ben Eater", what: "Builds a computer from logic chips; watch for intuition." }],
+    coursework: ["Ten mixed-base conversions with fractions, timed.", "Simplify five 4-variable functions with K-maps and draw each circuit.", "Draw half and full adders from memory, with truth tables.", "Design a Gray-to-binary converter with XOR gates."],
+    practice: ["Two short drill sessions a week: conversions, then one K-map with its circuit.", "Before the exam, redo the repeated past-paper questions until they take under ten minutes each."],
+    projects: [
+      { tier: "pyon", title: "Truth-table tool", brief: "A script that prints the truth table of any Boolean expression." },
+      { tier: "fremen", title: "K-map solver", brief: "Simplify 2 to 4 variable functions automatically and show the groups." },
+      { tier: "fedaykin", title: "Logic simulator", brief: "Simulate gate circuits, including a 4-bit adder, in the browser." },
+      { tier: "sardaukar", title: "Sequential simulator", brief: "Add flip-flops and a clock; build and test a counter." },
+      { tier: "kwisatz", title: "A tiny CPU", brief: "An 8-bit CPU from gates in your simulator that runs a short program." },
     ],
   },
 ];

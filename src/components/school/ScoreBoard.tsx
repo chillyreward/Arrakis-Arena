@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { TERMS, UNITS, type Term, type Unit } from "@/lib/school";
-import { BANDS, band, classFor, neededForTarget, summarise, actualTerm, type Grades, type Summary } from "@/lib/school/grades";
+import { BANDS, FINE, band, classFor, neededForTarget, summarise, actualTerm, type Basis, type Grades, type Summary } from "@/lib/school/grades";
 import { loadSchool, saveSchool, type SchoolProgress } from "@/lib/school/progress";
 
 const DEGREE_TERMS = TERMS.filter((t) => t.id !== "track" && t.id !== "ai");
@@ -12,6 +12,7 @@ const Pill = ({ s }: { s: Summary }) => (
     <div><dt className="inline text-ash">Mean </dt><dd className="inline font-mono text-bone">{fmt(s.mean)}%</dd></div>
     <div><dt className="inline text-ash">Weighted </dt><dd className="inline font-mono text-bone">{fmt(s.weighted)}%</dd></div>
     <div><dt className="inline text-ash">GPA </dt><dd className="inline font-mono text-flame">{fmt(s.gpa, 2)}</dd></div>
+    <div><dt className="inline text-ash">US-style </dt><dd className="inline font-mono text-sand">{fmt(s.gpaFine, 2)}</dd></div>
     <div><dt className="inline text-ash">Units </dt><dd className="inline font-mono text-bone">{s.units}</dd></div>
   </dl>
 );
@@ -19,6 +20,10 @@ const Pill = ({ s }: { s: Summary }) => (
 export default function ScoreBoard() {
   const [p, setP] = useState<SchoolProgress | null>(null);
   const [target, setTarget] = useState(70);
+  const [basis, setBasisState] = useState<Basis>("mean");
+  const [draft, setDraft] = useState<Record<string, string>>({}); // text being typed, so "72." and "72.5" can be entered
+  useEffect(() => { try { const b = localStorage.getItem("arena-grade-basis"); if (b === "mean" || b === "weighted") setBasisState(b); } catch {} }, []);
+  const setBasis = (b: Basis) => { setBasisState(b); try { localStorage.setItem("arena-grade-basis", b); } catch {} };
   useEffect(() => { setP(loadSchool()); }, []);
   const g: Grades = p?.grades ?? {};
   const update = (slug: string, patch: Partial<Grades[string]>) => {
@@ -35,14 +40,18 @@ export default function ScoreBoard() {
   const termOf = (u: Unit): Term => (u.term === "ai" && !g[u.slug]?.term ? "y4s1" : actualTerm(u, g));
   const inTerm = (t: Term) => degreeUnits.filter((u) => termOf(u) === t);
   const overall = summarise(degreeUnits, g);
-  const need = neededForTarget(UNITS, g, target);
+  const need = neededForTarget(UNITS, g, target, basis);
+  const avg = basis === "weighted" ? overall.weighted : overall.mean;
   return (
     <div className="space-y-10">
       <section className="grid gap-4 rounded-2xl border border-flame/50 bg-dusk p-5 sm:grid-cols-2">
         <div>
           <p className="text-sm text-dune">Whole degree so far</p>
-          <p className="font-display text-5xl text-bone">{fmt(overall.mean)}%</p>
-          <p className="text-sm text-sand">{overall.mean === null ? "Enter your first mark below." : `${classFor(overall.mean)} · GPA ${fmt(overall.gpa, 2)} of 4.0 · ${overall.units} units, ${overall.credits} credits`}</p>
+          <p className="font-display text-5xl text-bone">{fmt(avg)}%</p>
+          <p className="text-sm text-sand">{avg === null ? "Enter your first mark below." : `${classFor(avg)} · GPA ${fmt(overall.gpa, 2)} of 4.0 · ${overall.units} units, ${overall.credits} credits`}</p>
+          <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label="Average used for the class and the target">
+            {([["mean", "Plain mean"], ["weighted", "Credit-weighted"]] as [Basis, string][]).map(([b, l]) => <button key={b} role="radio" aria-checked={basis === b} onClick={() => setBasis(b)} className={`min-h-11 rounded-full border px-3 text-xs ${basis === b ? "border-flame bg-flame text-night" : "border-ridge text-sand"}`}>{l}</button>)}
+          </div>
         </div>
         <div className="space-y-2">
           <label className="block text-sm text-dune" htmlFor="target">Target final average</label>
@@ -76,7 +85,9 @@ export default function ScoreBoard() {
                             {DEGREE_TERMS.map((o) => <option key={o.id} value={o.id}>{o.title.replace("Year ", "Y").replace(", Semester ", " S")}</option>)}
                           </select>
                           <label className="sr-only" htmlFor={`s-${u.slug}`}>Score for {u.code}, percent</label>
-                          <input id={`s-${u.slug}`} inputMode="decimal" placeholder="%" value={sc ?? ""} onChange={(e) => { const v = e.target.value.trim(); const n = Number(v); update(u.slug, { score: v === "" || !Number.isFinite(n) ? undefined : Math.max(0, Math.min(100, n)) }); }} className="h-11 w-20 rounded-lg border border-ridge bg-night px-2 text-right font-mono text-bone" />
+                          <input id={`s-${u.slug}`} inputMode="decimal" placeholder="%" value={draft[u.slug] ?? (sc ?? "")} onChange={(e) => { const v = e.target.value.replace(",", ".").trim(); if (v !== "" && !/^\d{0,3}(\.\d{0,2})?$/.test(v)) return; setDraft((d) => ({ ...d, [u.slug]: v })); const n = Number(v); update(u.slug, { score: v === "" || v === "." || !Number.isFinite(n) || n > 100 ? undefined : n }); }}
+                            onBlur={() => setDraft((d) => { const n = { ...d }; delete n[u.slug]; return n; })}
+                            aria-invalid={draft[u.slug] !== undefined && Number(draft[u.slug]) > 100} className="h-11 w-20 rounded-lg border border-ridge bg-night px-2 text-right font-mono text-bone" />
                           <span className={`w-6 text-center font-display text-xl ${sc === undefined ? "text-ash" : sc >= 70 ? "text-[#8fd6a8]" : sc >= 50 ? "text-flame" : "text-[#ff8a80]"}`}>{sc === undefined ? "·" : band(sc).letter}</span>
                         </li>
                       );
@@ -90,7 +101,10 @@ export default function ScoreBoard() {
       })}
       <section className="text-sm text-ash">
         <h2 className="text-lg text-dune">How it is worked out</h2>
-        <p className="mt-1">Mean is the plain average of your unit percentages, the way a progressive mean is usually reported. Weighted mean counts a 5-credit unit five times as much as a 1-credit unit. GPA converts each unit to points and weights by credits: {BANDS.map((b) => `${b.letter} ${b.min}+ = ${b.points.toFixed(1)}`).join(", ")}. Universities abroad convert Kenyan grades in their own way (often through WES), so treat the GPA as a guide and quote your percentages and class too. If the CUEA handbook uses different bands, they can be changed in one file.</p>
+        <p className="mt-1"><b className="text-sand">Plain mean</b> is the average of your unit percentages. <b className="text-sand">Credit-weighted</b> counts a 5-credit unit five times and a 2-credit unit twice. Pick the one your faculty uses for the class of degree; the target follows the same choice. Marks of 70 and above are First Class, 60 to 69.99 Upper Second, 50 to 59.99 Lower Second, 40 to 49.99 Pass.</p>
+        <p className="mt-2"><b className="text-sand">GPA</b> converts each unit to points and weights by credits: {BANDS.map((b) => `${b.letter} ${b.min}+ = ${b.points.toFixed(1)}`).join(", ")}. Example: 72 in a 3-credit unit and 65 in a 5-credit unit give (4×3 + 3×5) / 8 = 3.38.</p>
+        <p className="mt-2"><b className="text-sand">US-style</b> is a finer conversion some US graduate schools publish for Kenyan marks: {FINE.map((b) => `${b.min}+ = ${b.points}`).join(", ")}. Universities and WES each convert in their own way, so on applications quote your percentage and class, and treat both GPAs as estimates.</p>
+        <p className="mt-2">Type marks exactly as on your transcript. A 69.5 stays a B here unless the transcript shows 70.</p>
         <p className="mt-2">Marks are saved on this device and included in Arena backups. The AI option units sit in Year 4, Semester I until you move them.</p>
       </section>
     </div>

@@ -39,4 +39,6 @@ export interface Unit {
   projects: Project[];
   /** Arena Paths (lesson tracks) that teach this unit. */
   paths?: string[];
+  /** The semester you actually took it, when that differs from the timetable (the Scoreboard can still move it). */
+  takenIn?: Term;
 }
