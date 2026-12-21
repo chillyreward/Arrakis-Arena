@@ -7,7 +7,7 @@ test("home shows Today and no console errors", async ({ page }, info) => {
   const errs: string[] = []; page.on("pageerror", (e) => errs.push(e.message));
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
-  await expect(page.getByText("Drills due")).toBeVisible();
+  await expect(page.getByText("Never forget · cards due")).toBeVisible();
   const s = shot(`home-${info.project.name}.png`); if (s) await page.screenshot({ path: s, fullPage: true });
   expect(errs).toEqual([]);
 });

@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { TIERS, type TierId } from "@/lib/levels/tiers";
 import { GAME_LEVELS } from "@/lib/levels/game-levels";
+import Link from "next/link";
 
 /** Remembers the last tier per game on this device. */
 export function useTier(game: string, initial: TierId = "fremen"): [TierId, (t: TierId) => void] {
@@ -24,7 +25,7 @@ export default function LevelPicker({ game, value, onChange }: { game: string; v
           </button>
         ))}
       </div>
-      <p className="mt-2 text-center text-xs text-ash"><span className="text-dune">{cur.name} · {cur.plain}.</span> {GAME_LEVELS[game]?.[value] ?? cur.motto}</p>
+      <p className="mt-2 text-center text-xs text-ash"><span className="text-dune">{cur.name} · {cur.plain}.</span> {GAME_LEVELS[game]?.[value] ?? cur.motto} <Link href="/levels" className="text-flame underline">How levels work</Link></p>
     </div>
   );
 }

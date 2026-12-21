@@ -4,6 +4,8 @@ import { db, type ActivityRow, type DiaryRow } from "@/lib/store/db";
 import { dayStr, addDays } from "@/lib/srs/scheduler";
 import { dailyPrompt, themeFor, weekDays } from "@/lib/diary/themes";
 import { buildReport, diaryMarkdown, reportMarkdown } from "@/lib/diary/report";
+import DiaryHero from "./DiaryHero";
+import { loadBody } from "@/lib/body/body";
 
 type Tab = "entry" | "week" | "timeline" | "calendar";
 const MOODS = ["😞", "😕", "😐", "🙂", "😄"];
@@ -36,35 +38,35 @@ export default function Diary() {
 
   const theme = themeFor(date);
   const dayActs = acts.filter((a) => a.date === date);
+  const [gym, setGym] = useState<string | undefined>();
+  useEffect(() => { setGym(loadBody().gym[date]); }, [date]);
   const report = useMemo(() => buildReport(date, acts, rows), [date, acts, rows]);
 
   return (
     <div className="mx-auto max-w-3xl px-5 pb-20 pt-10 print:text-black">
-      <h1 className="text-5xl text-bone print:text-black">Diary</h1>
-      <p className="mt-2 text-dune">Two minutes a day. Stored only on this device.</p>
+      <div className="print:hidden"><DiaryHero title="Diary" sub={`${new Date(date + "T12:00:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })} · two minutes a day, only on this device`} moods={Array.from({ length: 14 }, (_, i) => rows.find((r) => r.date === addDays(today, i - 13))?.mood ?? 0)} /></div>
+      <h1 className="hidden text-5xl print:block print:text-black">Diary</h1>
       <div className="mt-6 flex flex-wrap gap-2 print:hidden" role="tablist">
         {([["entry", "Today"], ["week", "Week report"], ["timeline", "Timeline"], ["calendar", "Calendar"]] as [Tab, string][]).map(([t, l]) => <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? on : off} onClick={() => setTab(t)}>{l}</button>)}
       </div>
 
       {tab === "entry" && (
-        <section className="mt-8 space-y-6">
-          <div className="rounded-2xl border border-ridge bg-dusk p-5">
+        <section key={date} className="mt-8 space-y-6">
+          <div className="rise rounded-2xl border border-ridge bg-gradient-to-br from-dusk to-night p-5">
             <p className="text-sm text-dune">{date === today ? "Today" : date} · week {theme.week || "before the start"}</p>
             <h2 className="mt-1 text-3xl text-bone">{theme.title}</h2>
             <p className="mt-1 text-sand">{theme.question}</p>
           </div>
-          <div>
+          <div className="rise" style={{ animationDelay: "0.08s" }}>
             <h3 className="text-xl text-bone">What I did</h3>
-            {dayActs.length ? <ul className="mt-2 list-inside list-disc text-sand">{dayActs.map((a, i) => <li key={i}>{a.kind === "lesson" ? "Lesson: " : a.kind === "drill" ? "Drills: " : a.kind === "game" ? "Game: " : ""}{a.label}</li>)}</ul> : <p className="mt-1 text-dune">Nothing logged yet. Finish a lesson or a game and it appears here.</p>}
+            {dayActs.length || gym ? <ul className="mt-3 flex flex-wrap gap-2">{gym && <li className="rounded-full bg-flame px-3 py-1 text-sm text-night">Gym: {gym}</li>}{dayActs.filter((a) => a.kind !== "gym").map((a, i) => <li key={i} className="rise rounded-full border border-ridge bg-dusk px-3 py-1 text-sm text-sand" style={{ animationDelay: `${0.1 + i * 0.04}s` }}>{a.kind === "lesson" ? "Lesson · " : a.kind === "drill" ? "Drills · " : a.kind === "game" ? "Game · " : ""}{a.label}</li>)}</ul> : <p className="mt-1 text-dune">Nothing logged yet. Finish a lesson or a game and it appears here.</p>}
           </div>
-          <Field label="Best moment" v={entry.best} on={(v) => edit({ best: v })} />
-          <Field label="Hardest part" v={entry.hard} on={(v) => edit({ hard: v })} />
-          <Field label="What I learned" v={entry.learned} on={(v) => edit({ learned: v })} />
-          <Field label={entry.prompt} v={entry.answer} on={(v) => edit({ answer: v })} />
-          <fieldset><legend className="text-sm text-dune">Mood</legend>
-            <div className="mt-2 flex gap-2">{MOODS.map((m, i) => <button key={i} aria-pressed={entry.mood === i + 1} aria-label={`Mood ${i + 1} of 5`} onClick={() => edit({ mood: entry.mood === i + 1 ? 0 : i + 1 })} className={`h-12 w-12 rounded-full border text-2xl ${entry.mood === i + 1 ? "border-flame bg-flame/20" : "border-ridge bg-dusk"}`}>{m}</button>)}</div>
+          <fieldset className="rise" style={{ animationDelay: "0.14s" }}><legend className="text-lg text-bone">How was the day?</legend>
+            <div className="mt-2 flex gap-2">{MOODS.map((m, i) => <button key={i} aria-pressed={entry.mood === i + 1} aria-label={`Mood ${i + 1} of 5`} onClick={() => edit({ mood: entry.mood === i + 1 ? 0 : i + 1 })} className={`h-12 w-12 rounded-full border text-2xl transition ${entry.mood === i + 1 ? "animate-[pop_0.35s_ease-out] border-flame bg-flame/25" : "border-ridge bg-dusk opacity-70 hover:opacity-100"}`}>{m}</button>)}</div>
           </fieldset>
-          <p className="text-sm text-dune" aria-live="polite">{saved}</p>
+          {([["Best moment", "best"], ["Hardest part", "hard"], ["What I learned", "learned"]] as const).map(([l, k], i) => <div key={k} className="rise" style={{ animationDelay: `${0.2 + i * 0.06}s` }}><Field label={l} v={entry[k]} on={(v) => edit({ [k]: v })} /></div>)}
+          <div className="rise rounded-2xl border-l-4 border-flame bg-dusk/60 p-4" style={{ animationDelay: "0.38s" }}><Field label={entry.prompt} v={entry.answer} on={(v) => edit({ answer: v })} /></div>
+          <p className="flex h-6 items-center gap-2 text-sm text-dune" aria-live="polite">{saved === "Saved on this device" && <svg viewBox="0 0 20 20" className="h-4 w-4" aria-hidden="true"><path d="M3 10.5 8 15 17 5" fill="none" stroke="#e07a2e" strokeWidth="2.5" pathLength={1} strokeDasharray="1" style={{ animation: "ink 0.5s ease-out both" }} /></svg>}{saved}</p>
         </section>
       )}
 
@@ -104,7 +106,7 @@ export default function Diary() {
 
 function Field({ label, v, on: set }: { label: string; v: string; on: (v: string) => void }) {
   const id = label.replace(/\W+/g, "-");
-  return <div><label htmlFor={id} className="block text-lg text-bone">{label}</label><textarea id={id} value={v} onChange={(e) => set(e.target.value)} rows={2} className="mt-1 w-full rounded-xl border border-ridge bg-dusk p-3 text-base text-sand focus:border-flame focus:outline-none" /></div>;
+  return <div><label htmlFor={id} className="block text-lg text-bone">{label}</label><textarea id={id} value={v} onChange={(e) => set(e.target.value)} rows={2} className="mt-1 w-full rounded-xl border border-ridge bg-night/60 p-3 text-base text-sand transition focus:border-flame focus:bg-dusk focus:outline-none" /></div>;
 }
 
 function Timeline({ rows, acts, open }: { rows: DiaryRow[]; acts: ActivityRow[]; open: (d: string) => void }) {

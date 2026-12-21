@@ -31,3 +31,28 @@ export async function gradeCard(id: string, grade: number) {
   await db().cards.put({ ...c, ...schedule(c, grade) });
 }
 export { freshState };
+
+/** Steps of a finished lesson worth recalling later: up to `max`, spread across the lesson. */
+export function recallSteps(steps: { kind: string }[], max = 6): number[] {
+  const idx = steps.map((s, i) => (s.kind === "read" ? -1 : i)).filter((i) => i >= 0);
+  if (idx.length <= max) return idx;
+  return Array.from({ length: max }, (_, k) => idx[Math.round((k * (idx.length - 1)) / (max - 1))]);
+}
+/**
+ * Never Forget: when a lesson is finished, a few of its questions join the recall deck, due tomorrow, then at
+ * growing intervals (1, 3, 8, 20 days…). Cards already in the deck keep their schedule.
+ */
+export async function enqueueRecall(lessonId: string, steps: { kind: string }[]) {
+  for (const i of recallSteps(steps)) {
+    const id = `recall:${lessonId}:${i}`;
+    if (await db().cards.get(id)) continue;
+    await db().cards.put({ id, deck: "steps", payload: { lessonId, idx: i }, ...schedule(undefined, 4) });
+  }
+}
+/** Add a mnemonic to the recall deck, due now. */
+export async function addMnemonic(id: string) {
+  const key = `mnemonic:${id}`;
+  if (await db().cards.get(key)) return false;
+  await db().cards.put({ id: key, deck: "mnemonics", payload: { id }, ...freshState() });
+  return true;
+}

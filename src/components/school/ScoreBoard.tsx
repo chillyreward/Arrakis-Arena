@@ -22,11 +22,13 @@ export default function ScoreBoard() {
   useEffect(() => { setP(loadSchool()); }, []);
   const g: Grades = p?.grades ?? {};
   const update = (slug: string, patch: Partial<Grades[string]>) => {
-    if (!p) return;
-    const cur = { ...(p.grades[slug] ?? {}), ...patch };
-    if (cur.score === undefined) delete cur.score;
-    const n = { ...p, grades: { ...p.grades, [slug]: cur } };
-    setP(n); saveSchool(n);
+    setP((prev) => {
+      if (!prev) return prev;
+      const cur = { ...(prev.grades[slug] ?? {}), ...patch };
+      if (cur.score === undefined) delete cur.score;
+      const n = { ...prev, grades: { ...prev.grades, [slug]: cur } };
+      saveSchool(n); return n;
+    });
   };
   // AI option units count in Year 4 unless moved
   const degreeUnits = useMemo(() => UNITS.filter((u) => u.credits && u.term !== "track"), []);
@@ -68,9 +70,9 @@ export default function ScoreBoard() {
                       const sc = g[u.slug]?.score;
                       return (
                         <li key={u.slug} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2">
-                          <Link href={`/school/${u.slug}`} className="min-w-0 flex-1 hover:text-flame"><span className="mr-2 font-mono text-xs text-dune">{u.code}</span><span className="text-sand">{u.title}</span> <span className="text-xs text-ash">{u.credits} cr</span></Link>
+                          <Link href={`/school/${u.slug}`} className="min-w-0 basis-full hover:text-flame sm:basis-auto sm:flex-1"><span className="mr-2 whitespace-nowrap font-mono text-xs text-dune">{u.code}</span><span className="text-sand">{u.title}</span> <span className="text-xs text-ash">{u.credits} cr</span></Link>
                           <label className="sr-only" htmlFor={`t-${u.slug}`}>Semester taken for {u.code}</label>
-                          <select id={`t-${u.slug}`} value={termOf(u)} onChange={(e) => update(u.slug, { term: e.target.value as Term })} className="h-11 rounded-lg border border-ridge bg-night px-2 text-sm text-sand">
+                          <select id={`t-${u.slug}`} value={termOf(u)} onChange={(e) => update(u.slug, { term: e.target.value as Term })} className="h-11 flex-1 rounded-lg border border-ridge bg-night px-2 text-sm text-sand sm:flex-none">
                             {DEGREE_TERMS.map((o) => <option key={o.id} value={o.id}>{o.title.replace("Year ", "Y").replace(", Semester ", " S")}</option>)}
                           </select>
                           <label className="sr-only" htmlFor={`s-${u.slug}`}>Score for {u.code}, percent</label>

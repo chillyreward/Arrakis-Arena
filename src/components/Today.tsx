@@ -8,8 +8,10 @@ import { ALL_PATHS, nextLesson } from "@/lib/teach/paths";
 import { daysSinceBackup } from "@/lib/store/backup";
 import { themeFor } from "@/lib/diary/themes";
 import { rankFor } from "@/lib/ranks";
+import { gymStreak, isRest, loadBody } from "@/lib/body/body";
+import { quarterFor } from "@/lib/campaign";
 
-interface S { streak: number; due: number; done: Record<string, { stars: number }>; diaryToday: boolean; backupDays: number | null }
+interface S { gym: string; streak: number; due: number; done: Record<string, { stars: number }>; diaryToday: boolean; backupDays: number | null }
 
 export default function Today() {
   const [s, setS] = useState<S | null>(null);
@@ -19,8 +21,9 @@ export default function Today() {
       const days = new Set([...acts.map((a) => a.date), ...diary.map((d) => d.date)]);
       const t = dayStr(); let d = days.has(t) ? t : addDays(t, -1), streak = 0;
       while (days.has(d)) { streak++; d = addDays(d, -1); }
-      setS({ streak, due: cards.filter((c) => isDue(c)).length, done, diaryToday: diary.some((x) => x.date === t), backupDays });
-    })().catch(() => setS({ streak: 0, due: 0, done: {}, diaryToday: false, backupDays: null }));
+      const b = loadBody(); const gym = b.gym[t] ? `Logged: ${b.gym[t]}` : isRest(b, t) ? "Rest day" : `Not yet · streak ${gymStreak(b, t)}`;
+      setS({ gym, streak, due: cards.filter((c) => isDue(c)).length, done, diaryToday: diary.some((x) => x.date === t), backupDays });
+    })().catch(() => setS({ gym: "", streak: 0, due: 0, done: {}, diaryToday: false, backupDays: null }));
   }, []);
   const theme = themeFor(dayStr());
   const total = s ? Object.keys(s.done).length : 0;
@@ -50,12 +53,14 @@ export default function Today() {
               </Link>
             );
           })}
-          <Link href="/path" className="block rounded-2xl border border-ridge px-5 py-3 text-sm text-dune hover:border-flame hover:text-bone">All {ALL_PATHS.length} Paths: games, French, neural networks, data structures, operating systems, SQL, the web, Java, quantum, robotics, the Code Lab</Link>
+          <Link href="/path" className="block rounded-2xl border border-ridge px-5 py-3 text-sm text-dune hover:border-flame hover:text-bone">All {ALL_PATHS.length} Paths: games, French, Spanish, neural networks, data structures, operating systems, SQL, the web, Java, quantum, robotics, the Code Lab</Link>
           <Link href="/french" className="block rounded-2xl border border-ridge px-5 py-3 text-sm text-dune hover:border-flame hover:text-bone">French drills: spaced repetition, conjugation, dictation, le or la</Link>
         </div>
         <div className="space-y-3">
           <Link href="/school" className="block rounded-2xl border border-flame/50 bg-dusk px-5 py-4 hover:border-flame"><span className="block text-sm text-dune">School</span><span className="font-display text-2xl text-bone">Every unit of the degree, with books, channels, coursework and projects</span></Link>
-          <Link href="/drills" className="block rounded-2xl border border-ridge bg-dusk px-5 py-4 hover:border-flame"><span className="block text-sm text-dune">Drills due</span><span className="font-display text-3xl text-bone">{s ? s.due : "…"} {s?.due === 1 ? "card" : "cards"}</span></Link>
+          <Link href="/campaign" className="block rounded-2xl border border-ridge bg-dusk px-5 py-4 hover:border-flame"><span className="block text-sm text-dune">Campaign · {quarterFor(dayStr()).label}</span><span className="font-display text-2xl text-bone">{quarterFor(dayStr()).title}</span></Link>
+          <Link href="/body" className="block rounded-2xl border border-ridge bg-dusk px-5 py-4 hover:border-flame"><span className="block text-sm text-dune">Gym and food</span><span className="font-display text-2xl text-bone">{s ? s.gym : "…"}</span></Link>
+          <Link href="/drills" className="block rounded-2xl border border-ridge bg-dusk px-5 py-4 hover:border-flame"><span className="block text-sm text-dune">Never forget · cards due</span><span className="font-display text-3xl text-bone">{s ? s.due : "…"} {s?.due === 1 ? "card" : "cards"}</span></Link>
           <Link href="/diary" className="block rounded-2xl border border-ridge bg-dusk px-5 py-4 hover:border-flame"><span className="block text-sm text-dune">Diary · {theme.title}</span><span className="font-display text-2xl text-bone">{s?.diaryToday ? "Today's entry is written" : "Write today's entry"}</span></Link>
           <div className="rounded-2xl border border-ridge px-5 py-4"><span className="block text-sm text-dune">Streak</span><span className="font-display text-3xl text-bone">{s ? s.streak : "…"} {s?.streak === 1 ? "day" : "days"}</span></div>
           {s && (s.backupDays === null || s.backupDays > 14) && total > 0 && <Link href="/backup" className="block rounded-2xl border border-[#D9534F]/50 px-5 py-3 text-sm text-sand hover:border-[#D9534F]">{s.backupDays === null ? "You have not made a backup yet." : "Your last backup is over two weeks old."} Save one.</Link>}
