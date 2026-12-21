@@ -7,7 +7,7 @@ import { explainIllegal } from "@/lib/chess/explain";
 import { accepts, winningMoves } from "@/lib/teach/accept";
 import type { Lesson, Path, Step } from "@/lib/teach/types";
 import { quizOrder } from "@/lib/teach/shuffle";
-import { addMistake, completeLesson, logActivity } from "@/lib/store/api";
+import { addMistake, completeLesson, enqueueRecall, logActivity } from "@/lib/store/api";
 import { voiceForLesson } from "@/lib/french/speech";
 import { check as checkText } from "@/lib/french/verbs";
 import { Lab } from "@/components/lab";
@@ -39,6 +39,7 @@ export default function LessonPlayer({ path, lesson, nextId }: { path: Path; les
     if (saved.current) return; saved.current = true;
     const s = await completeLesson(lesson.id, mistakes);
     await logActivity("lesson", lesson.title);
+    await enqueueRecall(lesson.id, lesson.steps);
     setStars(s);
   };
   useEffect(() => { window.scrollTo({ top: 0 }); }, [idx]);
