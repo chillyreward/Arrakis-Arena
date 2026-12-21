@@ -1,7 +1,8 @@
 /** School progress on this device: topics learned and projects finished per unit. Included in backups (see LOCAL_KEYS). */
 export const SCHOOL_KEY = "arrakis-arena:school:v1";
-export interface SchoolProgress { topics: Record<string, string[]>; projects: Record<string, string[]> }
-const empty = (): SchoolProgress => ({ topics: {}, projects: {} });
+import type { Grades } from "./grades";
+export interface SchoolProgress { topics: Record<string, string[]>; projects: Record<string, string[]>; grades: Grades }
+const empty = (): SchoolProgress => ({ topics: {}, projects: {}, grades: {} });
 export function loadSchool(): SchoolProgress {
   try { const v = JSON.parse(localStorage.getItem(SCHOOL_KEY) || "null"); return v && typeof v === "object" ? { ...empty(), ...v } : empty(); } catch { return empty(); }
 }

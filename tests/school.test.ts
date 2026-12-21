@@ -9,7 +9,9 @@ import { SORTERS, makeInput } from "@/lib/lab/sorting";
 import { apply1, cnot, grover, measure, prob, probOne, zero } from "@/lib/lab/quantum";
 import { rng } from "@/lib/lab/rng";
 
-const LISTED = ["MAT 200", "MAT 262", "CMT 201", "CMT 206", "CMT 209", "CMT 211", "CMT 300", "CMT 302", "CMT 304", "CMT 308", "CMT 310", "CMT 314",
+const LISTED = ["GS 100", "MAT 111", "CMT 100", "CMT 102", "CMT 104", "CMT 106", "CMT 108", "GS 101", "GS 103", "MAT 104", "CMT 101", "CMT 110", "CMT 107", "CMT 109",
+  "GS 104", "MAT 101", "CMT 203", "CMT 205", "CMT 208", "CMT 210", "CMT 212",
+  "MAT 200", "MAT 262", "CMT 201", "CMT 206", "CMT 209", "CMT 211", "CMT 300", "CMT 302", "CMT 304", "CMT 308", "CMT 310", "CMT 314",
   "CMT 301", "CMT 307", "CMT 317", "CMT 311", "CMT 313", "CMT 316", "CMT 320", "CMT 400", "CMT 429", "CMT 408", "CMT 432", "CMT 434", "CMT 440", "CMT 443",
   "CMT 403", "CMT 407", "CMT 439", "CMT 441", "CMT 442", "CMT 445"];
 
@@ -20,7 +22,7 @@ describe("School data", () => {
   });
   it("has the extra tracks asked for", () => {
     const slugs = UNITS.map((u) => u.slug);
-    for (const s of ["quantum", "javascript", "java", "html-css", "php", "databases"]) expect(slugs).toContain(s);
+    for (const s of ["quantum", "javascript", "java", "html-css", "php", "databases", "robotics", "hardware", "systems", "video-editing", "blender", "business", "communication"]) expect(slugs).toContain(s);
   });
   it("slugs are unique, lowercase and url-safe", () => {
     const s = UNITS.map((u) => u.slug); expect(new Set(s).size).toBe(s.length);
@@ -42,7 +44,7 @@ describe("School data", () => {
   });
   it("every Path is reachable from the School or the Paths index", () => {
     const linked = new Set(UNITS.flatMap((u) => u.paths ?? []));
-    for (const p of ALL_PATHS) if (!["chess", "french"].includes(p.id)) expect(linked.has(p.id), p.id).toBe(true);
+    for (const p of ALL_PATHS) if (!["chess", "french", "spanish"].includes(p.id)) expect(linked.has(p.id), p.id).toBe(true);
   });
   it("every lab a lesson uses exists", () => {
     for (const p of ALL_PATHS) for (const l of p.lessons) for (const s of l.steps) if (s.kind === "read" && s.lab) expect(LAB_IDS as readonly string[]).toContain(s.lab);

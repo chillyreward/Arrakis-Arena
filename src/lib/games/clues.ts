@@ -1,0 +1,42 @@
+/** Arena's own clue bank (written for Arena). Grouped by theme; the crossword generator samples across all of them. */
+export const CLUES: [string, string][] = [
+  // computing
+  ["array", "Indexed row of values in memory"], ["stack", "Last in, first out"], ["queue", "First in, first out"], ["graph", "Nodes joined by edges"],
+  ["tree", "Graph with no cycles and one root"], ["heap", "Structure behind a priority queue"], ["hash", "Function that maps a key to a bucket"], ["loop", "Repeat until a condition fails"],
+  ["byte", "Eight bits"], ["pixel", "Smallest dot of a screen image"], ["kernel", "Core of an operating system"], ["thread", "Smallest unit a scheduler runs"],
+  ["cache", "Small fast memory near the processor"], ["compiler", "Turns source code into machine code"], ["syntax", "Grammar of a language, for code too"], ["debug", "Hunt down a fault in a program"],
+  ["binary", "Base two"], ["router", "Device that forwards packets between networks"], ["server", "Machine that answers requests"], ["linux", "Kernel named after Linus"],
+  ["python", "Language named after a comedy troupe, not a snake"], ["rust", "Systems language with a borrow checker"], ["query", "Question asked of a database"], ["index", "Lookup structure that speeds a query"],
+  ["schema", "Shape of the tables in a database"], ["commit", "Save a change in git"], ["branch", "Line of development in git"], ["merge", "Join two branches"],
+  ["token", "Smallest unit a language model reads"], ["vector", "List of numbers with direction and size"], ["matrix", "Grid of numbers"], ["tensor", "Array of any number of dimensions"],
+  ["neuron", "Unit that sums inputs and fires"], ["gradient", "Direction of steepest increase"], ["epoch", "One full pass over training data"], ["bias", "Constant added before activation"],
+  ["model", "What training produces"], ["layer", "One stage of a neural network"], ["robot", "Machine that senses, plans and acts"], ["sensor", "It turns the world into a signal"],
+  ["motor", "It turns current into motion"], ["servo", "Motor that holds an angle"], ["voltage", "Push behind an electric current"], ["circuit", "Closed path for current"],
+  ["logic", "Gates follow it"], ["clock", "Ticks that keep a processor in step"], ["register", "Tiny storage inside the CPU"], ["socket", "Endpoint of a network connection"],
+  ["cloud", "Someone else's computers, rented"], ["docker", "Tool that runs containers"], ["script", "Short program for a task"], ["browser", "App that renders web pages"],
+  // maths
+  ["prime", "Divisible only by one and itself"], ["mean", "Sum divided by count"], ["median", "Middle value when sorted"], ["mode", "Most frequent value"],
+  ["sigma", "Greek letter for a sum, or a standard deviation"], ["integral", "Area under a curve"], ["limit", "Value a function approaches"], ["slope", "Rise over run"],
+  ["angle", "Measured in degrees or radians"], ["radius", "Centre to edge of a circle"], ["proof", "Argument that settles a theorem"], ["axiom", "Assumed without proof"],
+  ["ratio", "One quantity compared with another"], ["set", "Collection with no repeats"], ["zero", "Additive identity"], ["infinity", "Bigger than any number"],
+  // desert and Dune-flavoured general words
+  ["desert", "Sea of sand"], ["dune", "Ridge of wind-blown sand"], ["spice", "Cumin or saffron, for example"], ["oasis", "Green spot with water in a desert"],
+  ["camel", "Ship of the desert"], ["mirage", "Water that is not there"], ["sandstorm", "Wind full of grit"], ["nomad", "One who has no fixed home"],
+  ["water", "Most precious thing in a desert"], ["worm", "Creature that tunnels"], ["sietch", "Hidden desert community in Herbert's novel"], ["prophet", "One who foretells"],
+  ["empire", "Many lands under one ruler"], ["duke", "Noble rank above a marquess"], ["house", "Noble family, in a saga"], ["melange", "Mixture, or a famous spice"],
+  // general vocabulary
+  ["patience", "What a long puzzle needs"], ["courage", "Facing fear"], ["focus", "Attention held on one thing"], ["habit", "Something done without thinking"],
+  ["memory", "Where learning is kept"], ["recall", "Bring back to mind"], ["lesson", "Unit of teaching"], ["teacher", "One who explains"],
+  ["student", "One who learns"], ["exam", "Test at the end of term"], ["essay", "Short written argument"], ["library", "House of books"],
+  ["journey", "Long trip"], ["harbour", "Safe place for ships"], ["island", "Land surrounded by water"], ["forest", "Many trees"],
+  ["river", "Water that flows to the sea"], ["mountain", "Kilimanjaro, for one"], ["savanna", "Grassland with scattered trees"], ["safari", "Swahili for journey"],
+  ["nairobi", "Kenya's capital"], ["mombasa", "Kenyan port city"], ["kenya", "Country on the equator with Mount Kenya"], ["africa", "Second largest continent"],
+  ["coffee", "Kenyan export brewed hot"], ["chai", "Spiced tea"], ["ugali", "Maize staple of East Africa"], ["matatu", "Kenyan minibus"],
+  ["orange", "Colour of Arena's flame"], ["silver", "Second place metal"], ["gold", "First place metal"], ["anchor", "It holds a ship in place"],
+  ["candle", "Wax light"], ["mirror", "It shows you yourself"], ["shadow", "Dark shape where light is blocked"], ["thunder", "Sound after lightning"],
+  ["planet", "World that orbits a star"], ["orbit", "Path around a star"], ["comet", "Icy visitor with a tail"], ["gravity", "Why things fall"],
+  ["energy", "Capacity to do work"], ["atom", "Smallest unit of an element"], ["photon", "Particle of light"], ["qubit", "Quantum bit"],
+  ["chess", "Game of kings and pawns"], ["knight", "Piece that jumps in an L"], ["bishop", "Piece that moves on diagonals"], ["castle", "King and rook move together"],
+  ["puzzle", "Problem made for pleasure"], ["riddle", "Question with a twist"], ["cipher", "Secret writing"], ["clue", "Hint toward an answer"],
+  ["gym", "Where weights are lifted"], ["squat", "Leg exercise with a bar on the back"], ["protein", "Builds muscle"], ["sleep", "Where memories settle"],
+];

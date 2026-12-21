@@ -1,10 +1,12 @@
 import type { Term, Unit } from "./types";
 import { Y2S2 } from "./units-y2";
+import { Y1S1, Y1S2, Y2S1 } from "./units-y1";
+import { TRACKS_2 } from "./tracks-2";
 import { Y3S1, Y3S2 } from "./units-y3";
 import { Y4S1, Y4S2 } from "./units-y4";
 import { AI } from "./units-ai";
 import { TRACKS } from "./tracks";
 export * from "./types";
-export const UNITS: Unit[] = [...Y2S2, ...Y3S1, ...Y3S2, ...Y4S1, ...Y4S2, ...AI, ...TRACKS];
+export const UNITS: Unit[] = [...Y1S1, ...Y1S2, ...Y2S1, ...Y2S2, ...Y3S1, ...Y3S2, ...Y4S1, ...Y4S2, ...AI, ...TRACKS, ...TRACKS_2];
 export const unitBySlug = (slug: string) => UNITS.find((u) => u.slug === slug);
 export const unitsIn = (t: Term) => UNITS.filter((u) => u.term === t);
