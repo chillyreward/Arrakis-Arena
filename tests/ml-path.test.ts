@@ -43,5 +43,5 @@ describe("path data", () => {
       expect(longest / qs.length).toBeLessThan(0.8);
     });
   }
-  it("lab ids used are all registered", () => { expect([...LAB_IDS].sort()).toEqual(["astar", "gradient", "kalman", "kmeans", "perceptron", "pid", "qlearn"]); });
+  it("lab ids used are all registered", () => { expect([...LAB_IDS].sort()).toEqual(["astar", "gradient", "kalman", "kmeans", "perceptron", "pid", "qlearn", "quantum", "sorting"]); });
 });

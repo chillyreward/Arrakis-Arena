@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { Path } from "@/lib/teach/types";
 import { doneLessons } from "@/lib/store/api";
 import { isUnlocked } from "@/lib/teach/paths";
+import { tierForPosition } from "@/lib/levels/tiers";
 
 export default function PathView({ path }: { path: Path }) {
   const [done, setDone] = useState<Record<string, { stars: number }> | null>(null);
@@ -27,6 +28,7 @@ export default function PathView({ path }: { path: Path }) {
                 <span className="text-sm text-flame" aria-label={d[l.id] ? `${d[l.id].stars} of 3 stars` : undefined}>{d[l.id] ? "★".repeat(d[l.id].stars) : !unlocked ? "locked" : ""}</span>
               </span>
               <span className="block text-sm text-dune">{l.blurb}</span>
+              <span className="mt-1 block text-xs text-ash">{tierForPosition(i, path.lessons.length).name}</span>
             </>
           );
           return (

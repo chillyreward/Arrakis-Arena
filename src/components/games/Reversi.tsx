@@ -2,11 +2,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Btn, Panel, Stat } from "./ui";
 import * as eng from "@/lib/engines/reversi-ts";
+import LevelPicker, { useTier } from "./LevelPicker";
+import type { TierId } from "@/lib/levels/tiers";
 
 const MASK = (1n << 64n) - 1n;
 const bit = (sq: number) => 1n << BigInt(sq);
 const has = (b: bigint, sq: number) => ((b >> BigInt(sq)) & 1n) === 1n;
-const LEVELS = [{ name: "Squire", depth: 2, limit: 20000 }, { name: "Knight", depth: 4, limit: 200000 }, { name: "Mentat", depth: 7, limit: 2_000_000 }, { name: "Kwisatz", depth: 10, limit: 12_000_000 }];
+const LEVELS: Record<TierId, { depth: number; exact: number; limit: number; hints: boolean }> = {
+  pyon: { depth: 1, exact: 0, limit: 5000, hints: true }, fremen: { depth: 2, exact: 0, limit: 20000, hints: true },
+  fedaykin: { depth: 4, exact: 8, limit: 200000, hints: true }, sardaukar: { depth: 7, exact: 12, limit: 2_000_000, hints: false },
+  kwisatz: { depth: 10, exact: 16, limit: 12_000_000, hints: false },
+};
 
 interface S { you: bigint; bot: bigint; turn: "you" | "bot"; last: number; over: boolean }
 const fresh = (): S => ({ you: eng.START_BLACK, bot: eng.START_WHITE, turn: "you", last: -1, over: false });
@@ -19,7 +25,7 @@ const play = (s: S, who: "you" | "bot", sq: number): S => {
 
 export default function Reversi() {
   const [s, setS] = useState<S>(fresh);
-  const [level, setLevel] = useState(1);
+  const [level, setLevel] = useTier("reversi");
   const [engine, setEngine] = useState<"loading" | "wasm" | "ts">("loading");
   const [hint, setHint] = useState<number | null>(null);
   const [note, setNote] = useState("");
@@ -42,13 +48,13 @@ export default function Reversi() {
     return () => { w?.terminate(); worker.current = null; };
   }, []);
 
-  const ask = useCallback((P: bigint, O: bigint, lv: number): Promise<number> => {
+  const ask = useCallback((P: bigint, O: bigint, lv: TierId): Promise<number> => {
     const L = LEVELS[lv];
     if (worker.current) {
       const id = ++seq.current;
       return new Promise((res) => {
         pending.current.set(id, (sq) => res(sq === null ? eng.bestMove(P, O, Math.min(L.depth, 4), 0, 400000) : sq));
-        worker.current!.postMessage({ id, plo: Number(P & 0xffffffffn), phi: Number(P >> 32n), olo: Number(O & 0xffffffffn), ohi: Number(O >> 32n), depth: L.depth, exact: 10, limit: L.limit });
+        worker.current!.postMessage({ id, plo: Number(P & 0xffffffffn), phi: Number(P >> 32n), olo: Number(O & 0xffffffffn), ohi: Number(O >> 32n), depth: L.depth, exact: L.exact, limit: L.limit });
       });
     }
     return new Promise((res) => setTimeout(() => res(eng.bestMove(P, O, Math.min(L.depth, 4), 8, 150000)), 30));
@@ -73,7 +79,7 @@ export default function Reversi() {
   }, [s.turn, s.bot, s.you, s.over, theirs, engine, level, ask]);
 
   const click = (sq: number) => { if (s.over || s.turn !== "you" || !has(mine, sq)) return; setHint(null); setNote(""); setS((x) => ({ ...play(x, "you", sq), turn: "bot" })); };
-  const getHint = async () => { if (s.turn === "you" && mine) setHint(await ask(s.you, s.bot, Math.max(level, 1))); };
+  const getHint = async () => { if (LEVELS[level].hints && s.turn === "you" && mine) setHint(await ask(s.you, s.bot, "fedaykin")); };
   const y = cnt(s.you), b = cnt(s.bot);
   const status = s.over ? (y > b ? "You win. The Houses submit." : y < b ? "The bot wins. Corners, always corners." : "A draw.") : s.turn === "you" ? (note || "Your move. Orange dots are legal.") : engine === "loading" ? "Waking the engine…" : "The bot is thinking…";
   return (
@@ -81,9 +87,9 @@ export default function Reversi() {
       <div className="flex flex-wrap items-center justify-center gap-3">
         <Stat k="You (dark)" v={y} /><Stat k="Bot (light)" v={b} />
         <Btn onClick={() => { setS(fresh()); setHint(null); setNote(""); }}>Restart</Btn>
-        <Btn onClick={getHint} active={hint !== null}>Hint</Btn>
+        {LEVELS[level].hints && <Btn onClick={getHint} active={hint !== null}>Hint</Btn>}
       </div>
-      <div className="flex flex-wrap justify-center gap-2" role="group" aria-label="Difficulty">{LEVELS.map((l, i) => <Btn key={l.name} onClick={() => setLevel(i)} active={level === i}>{l.name}</Btn>)}</div>
+      <LevelPicker game="reversi" value={level} onChange={(t) => { setLevel(t); setHint(null); }} />
       <div className="grid grid-cols-8 gap-[2px] rounded-xl bg-ridge p-1" role="grid" aria-label="Reversi board">
         {Array.from({ length: 64 }, (_, sq) => {
           const isYou = has(s.you, sq), isBot = has(s.bot, sq), legal = s.turn === "you" && !s.over && has(mine, sq);
@@ -93,7 +99,7 @@ export default function Reversi() {
         })}
       </div>
       <p aria-live="polite" className="text-sm text-sand">{status}</p>
-      <p className="text-xs text-ash">Opponent: {engine === "wasm" ? "C++ engine running as WebAssembly in a worker" : engine === "ts" ? "TypeScript fallback (shallower)" : "starting…"} · {LEVELS[level].name}: looks {LEVELS[level].depth} moves ahead</p>
+      <p className="text-xs text-ash">Opponent: {engine === "wasm" ? "C++ engine running as WebAssembly in a worker" : engine === "ts" ? "TypeScript fallback (shallower)" : "starting…"} · looks {LEVELS[level].depth} {LEVELS[level].depth === 1 ? "move" : "moves"} ahead</p>
     </Panel>
   );
 }

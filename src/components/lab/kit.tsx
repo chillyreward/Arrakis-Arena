@@ -15,7 +15,7 @@ export const Button = ({ children, onClick, on, disabled }: { children: ReactNod
 export function LabFrame({ title, children, readout, note }: { title: string; children: ReactNode; readout?: ReactNode; note?: string }) {
   return (
     <figure className="my-2 rounded-3xl border border-ridge bg-gradient-to-b from-dusk to-night p-4 sm:p-6">
-      <figcaption className="mb-3 flex items-center justify-between gap-3"><span className="font-display text-2xl text-bone">{title}</span><span className="text-xs uppercase tracking-wide text-ash">interactive</span></figcaption>
+      <figcaption className="mb-3 flex items-center justify-between gap-3"><span className="font-display text-2xl text-bone">{title}</span><span className="text-xs text-ash">Try it</span></figcaption>
       <div className="space-y-4">{children}</div>
       {readout && <p aria-live="polite" className="mt-4 rounded-xl border border-ridge bg-night px-4 py-2 text-sm text-sand">{readout}</p>}
       {note && <p className="mt-2 text-xs text-ash">{note}</p>}

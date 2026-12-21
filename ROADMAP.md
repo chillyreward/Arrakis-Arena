@@ -17,6 +17,9 @@ Legend: done, in progress, planned.
 - [x] Code Lab Path (10 lessons), taught from this app's own source, with excerpts tested against the files
 - [x] Reversi against a C++ bitboard engine compiled to WebAssembly (worker, four levels, TypeScript fallback), tested against published perft numbers
 - [x] Sudoku: 120 puzzles graded by technique (Python tool, `tools/sudoku_bank.py`), a C++ Dancing Links solver that verifies each has exactly one solution, and explained hints
+- [x] School (`/school`): every unit from Year 2 Semester II to Year 4, the AI specialisation, and extra tracks (quantum computing, JavaScript and TypeScript, Java, HTML and CSS, PHP, databases, maths for ML, Python, C/C++/Rust, Git and Linux). Each has a syllabus checklist, books, channels, self-set coursework, a practice rhythm and five projects
+- [x] Paths for neural networks (7 lessons), data structures (6), operating systems (5), SQL (6), the web (5), Java (5), quantum computing (5), with quantum and sorting labs; every worked number is recomputed in tests
+- [x] Dune difficulty tiers in every game: Pyon, Fremen, Fedaykin, Sardaukar, Kwisatz Haderach. Go on 9 × 9, 13 × 13 and 19 × 19
 - [x] Diary: daily entry, weekly report, 104 unique weekly themes, search and export
 - [ ] Android app (Trusted Web Activity) and desktop app (Tauri): 2028
 

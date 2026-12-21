@@ -25,6 +25,10 @@ export default function Today() {
   const theme = themeFor(dayStr());
   const total = s ? Object.keys(s.done).length : 0;
   const rank = rankFor(total);
+  // Paths you have started come first, then a few to begin with; the rest live on /path.
+  const started = s ? ALL_PATHS.filter((p) => p.lessons.some((l) => s.done[l.id])) : [];
+  const starters = ["chess", "french", "nn", "dsa"].map((id) => ALL_PATHS.find((p) => p.id === id)!).filter((p) => !started.includes(p));
+  const shown = [...started, ...starters].slice(0, 5);
   return (
     <section id="today" className="mx-auto max-w-6xl scroll-mt-16 px-5 pt-14">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -33,7 +37,7 @@ export default function Today() {
       </div>
       <div className="mt-6 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
         <div className="space-y-3">
-          {ALL_PATHS.map((p) => {
+          {shown.map((p) => {
             const nl = s ? nextLesson(p, s.done) : null;
             const doneN = s ? p.lessons.filter((l) => s.done[l.id]).length : 0;
             return (
@@ -46,9 +50,11 @@ export default function Today() {
               </Link>
             );
           })}
+          <Link href="/path" className="block rounded-2xl border border-ridge px-5 py-3 text-sm text-dune hover:border-flame hover:text-bone">All {ALL_PATHS.length} Paths: games, French, neural networks, data structures, operating systems, SQL, the web, Java, quantum, robotics, the Code Lab</Link>
           <Link href="/french" className="block rounded-2xl border border-ridge px-5 py-3 text-sm text-dune hover:border-flame hover:text-bone">French drills: spaced repetition, conjugation, dictation, le or la</Link>
         </div>
         <div className="space-y-3">
+          <Link href="/school" className="block rounded-2xl border border-flame/50 bg-dusk px-5 py-4 hover:border-flame"><span className="block text-sm text-dune">School</span><span className="font-display text-2xl text-bone">Every unit of the degree, with books, channels, coursework and projects</span></Link>
           <Link href="/drills" className="block rounded-2xl border border-ridge bg-dusk px-5 py-4 hover:border-flame"><span className="block text-sm text-dune">Drills due</span><span className="font-display text-3xl text-bone">{s ? s.due : "…"} {s?.due === 1 ? "card" : "cards"}</span></Link>
           <Link href="/diary" className="block rounded-2xl border border-ridge bg-dusk px-5 py-4 hover:border-flame"><span className="block text-sm text-dune">Diary · {theme.title}</span><span className="font-display text-2xl text-bone">{s?.diaryToday ? "Today's entry is written" : "Write today's entry"}</span></Link>
           <div className="rounded-2xl border border-ridge px-5 py-4"><span className="block text-sm text-dune">Streak</span><span className="font-display text-3xl text-bone">{s ? s.streak : "…"} {s?.streak === 1 ? "day" : "days"}</span></div>
