@@ -13,6 +13,10 @@ Legend: done, in progress, planned.
 - [x] Teaching and correction framework (the Path, lessons, hints, mistakes deck)
 - [x] Chess Path: pieces, check, checkmate, special rules, draws, first tactics, with illegal-move explanations and blunder detection
 - [x] French A1: first ten lessons
+- [x] Machine learning Path (11 lessons), Robotics Path (9 lessons) and seven interactive labs: gradient descent, perceptron, k-means, Q-learning, PID, A*, Kalman filter
+- [x] Code Lab Path (10 lessons), taught from this app's own source, with excerpts tested against the files
+- [x] Reversi against a C++ bitboard engine compiled to WebAssembly (worker, four levels, TypeScript fallback), tested against published perft numbers
+- [x] Sudoku: 120 puzzles graded by technique (Python tool, `tools/sudoku_bank.py`), a C++ Dancing Links solver that verifies each has exactly one solution, and explained hints
 - [x] Diary: daily entry, weekly report, 104 unique weekly themes, search and export
 - [ ] Android app (Trusted Web Activity) and desktop app (Tauri): 2028
 
@@ -24,8 +28,7 @@ Legend: done, in progress, planned.
 
 ## Q2 2027: Go, Reversi, Sudoku
 - Go 9x9 Path with a Rust (WebAssembly) MCTS opponent and a TypeScript fallback
-- Reversi Path with a bitboard alpha-beta engine
-- Sudoku Path with a Dancing Links solver and generator, puzzles graded by technique
+- Reversi and Sudoku teaching Paths (the engines are already in)
 - French A1 to A2
 
 ## Q3 2027: Scrabble, Solitaire, Spanish
@@ -50,8 +53,8 @@ Legend: done, in progress, planned.
 |---|---|---|
 | Chess | chess.js now; C++ bitboard engine to WebAssembly | chess.js |
 | Go | Rust MCTS to WebAssembly | TypeScript MCTS |
-| Reversi | Rust bitboards, alpha-beta | TypeScript |
-| Sudoku | Dancing Links in C or Rust | TypeScript |
+| Reversi | C++ bitboards, alpha-beta, WebAssembly (done) | TypeScript twin |
+| Sudoku | C++ Dancing Links, WebAssembly (done); Python puzzle bank | none needed |
 | Scrabble | Rust GADDAG | TypeScript |
 | Spaced repetition and conjugation | TypeScript now, Rust later if needed | none |
 | Offline tools (word lists, puzzles, dictionaries) | Python scripts in `tools/` | n/a |

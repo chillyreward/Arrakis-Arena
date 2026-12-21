@@ -1,57 +1,103 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Btn, Panel, Stat } from "./ui";
-type G = number[];
-const shuffle = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
-const ok = (g: G, i: number, v: number) => { const r = Math.floor(i / 9), c = i % 9; for (let k = 0; k < 9; k++) { if (g[r * 9 + k] === v || g[k * 9 + c] === v) return false; } const br = r - (r % 3), bc = c - (c % 3); for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) if (g[(br + a) * 9 + bc + b] === v) return false; return true; };
-function fill(g: G): boolean { const i = g.indexOf(0); if (i < 0) return true; for (const v of shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9])) if (ok(g, i, v)) { g[i] = v; if (fill(g)) return true; g[i] = 0; } return false; }
-function count(g: G, lim = 2): number { const i = g.indexOf(0); if (i < 0) return 1; let n = 0; for (let v = 1; v <= 9 && n < lim; v++) if (ok(g, i, v)) { g[i] = v; n += count(g, lim - n); g[i] = 0; } return n; }
-function make(holes: number) {
-  const sol: G = Array(81).fill(0); fill(sol);
-  const p = [...sol]; let removed = 0;
-  for (const i of shuffle([...Array(81).keys()])) { if (removed >= holes) break; const keep = p[i]; p[i] = 0; if (count([...p]) !== 1) p[i] = keep; else removed++; }
-  return { sol, puzzle: p };
-}
+import bank from "@/lib/games/sudoku-bank.json";
+import { boxOf, candidates, colOf, conflicts, nextHint, peersOf, rowOf, type Hint } from "@/lib/games/sudoku-logic";
+import { loadSudoku, type SudokuWasm } from "@/lib/engines/wasm";
+
+type Grade = "singles" | "pairs" | "hard";
+const GRADES: { id: Grade; label: string; blurb: string }[] = [
+  { id: "singles", label: "Easy", blurb: "Solvable with singles only" },
+  { id: "pairs", label: "Medium", blurb: "Needs pairs or locked candidates" },
+  { id: "hard", label: "Hard", blurb: "Needs more than those" },
+];
+const digits = (s: string) => Array.from(s, (c) => +c);
+const pick = (g: Grade) => { const list = bank.grades[g]; return list[Math.floor(Math.random() * list.length)]; };
+
 export default function Sudoku() {
-  const [lv, setLv] = useState(40);
-  const [d, setD] = useState<{ sol: G; puzzle: G } | null>(null);
-  const [g, setG] = useState<G>([]);
+  const [grade, setGrade] = useState<Grade>("singles");
+  const [d, setD] = useState<{ puzzle: number[]; sol: number[] } | null>(null);
+  const [g, setG] = useState<number[]>([]);
   const [sel, setSel] = useState<number | null>(null);
   const [notes, setNotes] = useState<Record<number, number[]>>({});
   const [pen, setPen] = useState(true);
+  const [hint, setHint] = useState<Hint | null>(null);
+  const [hints, setHints] = useState(0);
   const [errs, setErrs] = useState(0);
-  const start = (h = lv) => { setLv(h); const x = make(h); setD(x); setG([...x.puzzle]); setSel(null); setNotes({}); setErrs(0); };
-  useEffect(() => start(40), []); // eslint-disable-line
-  const put = (v: number) => {
+  const [wasm, setWasm] = useState<SudokuWasm | null>(null);
+  const [msg, setMsg] = useState("");
+
+  useEffect(() => { loadSudoku().then(setWasm).catch(() => setWasm(null)); }, []);
+  const start = useCallback((gr: Grade) => {
+    const p = pick(gr);
+    setGrade(gr); setD({ puzzle: digits(p.puzzle), sol: digits(p.solution) }); setG(digits(p.puzzle));
+    setSel(null); setNotes({}); setHint(null); setHints(0); setErrs(0); setMsg("");
+  }, []);
+  useEffect(() => { start("singles"); }, [start]);
+
+  const put = useCallback((v: number) => {
     if (sel === null || !d || d.puzzle[sel]) return;
-    if (!pen && v) { const n = new Set(notes[sel] ?? []); n.has(v) ? n.delete(v) : n.add(v); setNotes({ ...notes, [sel]: [...n] }); return; }
-    const n = [...g]; n[sel] = v; setG(n);
+    setHint(null); setMsg("");
+    if (!pen && v) { setNotes((n) => { const s = new Set(n[sel] ?? []); s.has(v) ? s.delete(v) : s.add(v); return { ...n, [sel]: [...s] }; }); return; }
+    setG((old) => { const n = [...old]; n[sel] = v; return n; });
     if (v && v !== d.sol[sel]) setErrs((e) => e + 1);
-  };
+  }, [sel, d, pen]);
+
   useEffect(() => {
-    const h = (e: KeyboardEvent) => { if (/^[1-9]$/.test(e.key)) put(+e.key); if (e.key === "Backspace" || e.key === "0") put(0); };
+    const h = (e: KeyboardEvent) => {
+      if (/^[1-9]$/.test(e.key)) put(+e.key);
+      else if (e.key === "Backspace" || e.key === "Delete" || e.key === "0") put(0);
+      else if (sel !== null && e.key.startsWith("Arrow")) { e.preventDefault(); const r = rowOf(sel), c = colOf(sel); const nr = e.key === "ArrowUp" ? Math.max(0, r - 1) : e.key === "ArrowDown" ? Math.min(8, r + 1) : r; const nc = e.key === "ArrowLeft" ? Math.max(0, c - 1) : e.key === "ArrowRight" ? Math.min(8, c + 1) : c; setSel(nr * 9 + nc); }
+    };
     window.addEventListener("keydown", h); return () => window.removeEventListener("keydown", h);
-  });
+  }, [put, sel]);
+
+  const bad = useMemo(() => conflicts(g), [g]);
   if (!d) return <Panel><p className="text-ash">Dealing…</p></Panel>;
   const solved = g.every((v, i) => v === d.sol[i]);
+
+  const getHint = () => {
+    const h = nextHint(g);
+    if (!h) { setMsg("No single is left to find. Try pencil notes: look for a pair of cells that share the same two candidates."); return; }
+    setHint(h); setSel(h.cell); setHints((x) => x + 1); setMsg("");
+  };
+  // The C++ solver checks the board you have typed: is it still solvable, and is it unique from here?
+  const check = () => {
+    if (!wasm) { setMsg("The solver is not loaded; checking against the stored solution instead."); return; }
+    const r = wasm.solve(g, 2);
+    setMsg(r.count === 0 ? "This board cannot be completed. One of your digits is wrong." : r.count === 1 ? "On track: exactly one way to finish." : "Still open: more than one way to finish from here (that is fine, your digits are consistent).");
+  };
+  const peerSet = sel === null ? new Set<number>() : new Set(peersOf(sel));
+  const selDigit = sel !== null ? g[sel] : 0;
+  const cand = sel !== null && !g[sel] ? candidates(g, sel) : [];
+
   return (
     <Panel>
-      <div className="flex flex-wrap justify-center gap-2">{[["Easy", 36], ["Medium", 46], ["Hard", 54]].map(([n, h]) => <Btn key={n} active={lv === h} onClick={() => start(h as number)}>{n}</Btn>)}<Btn active={!pen} onClick={() => setPen(!pen)}>{pen ? "Pen" : "Notes"}</Btn></div>
-      <Stat k="Mistakes" v={errs} />
-      <div className="grid grid-cols-9 border-2 border-dune">
+      <div className="flex flex-wrap justify-center gap-2" role="group" aria-label="Difficulty">
+        {GRADES.map((x) => <Btn key={x.id} active={grade === x.id} onClick={() => start(x.id)}>{x.label}</Btn>)}
+        <Btn active={!pen} onClick={() => setPen(!pen)}>{pen ? "Pen" : "Notes"}</Btn>
+        <Btn onClick={getHint}>Hint</Btn>
+        <Btn onClick={check}>Check</Btn>
+      </div>
+      <p className="text-xs text-ash">{GRADES.find((x) => x.id === grade)!.blurb} · puzzles have exactly one solution, checked by a C++ solver</p>
+      <div className="flex gap-3"><Stat k="Mistakes" v={errs} /><Stat k="Hints" v={hints} /></div>
+      <div className="grid grid-cols-9 border-2 border-dune" role="grid" aria-label="Sudoku board">
         {g.map((v, i) => {
-          const r = Math.floor(i / 9), c = i % 9, given = !!d.puzzle[i], bad = v && v !== d.sol[i];
-          const peer = sel !== null && (Math.floor(sel / 9) === r || sel % 9 === c || (Math.floor(sel / 27) === Math.floor(r / 3) && Math.floor((sel % 9) / 3) === Math.floor(c / 3)));
+          const r = rowOf(i), c = colOf(i), given = !!d.puzzle[i], wrong = !!v && (v !== d.sol[i] || bad.has(i));
+          const same = !!selDigit && v === selDigit;
           return (
-            <button key={i} onClick={() => setSel(i)} aria-label={`row ${r + 1} col ${c + 1}`}
-              className={`relative flex h-9 w-9 items-center justify-center border-ridge font-mono text-lg sm:h-11 sm:w-11 ${c % 3 === 2 && c < 8 ? "border-r-2 border-r-dune" : "border-r"} ${r % 3 === 2 && r < 8 ? "border-b-2 border-b-dune" : "border-b"} ${sel === i ? "bg-flame/40" : peer ? "bg-ridge" : "bg-dusk"} ${given ? "text-bone" : bad ? "text-red-400" : "text-fremen"}`}>
+            <button key={i} role="gridcell" onClick={() => setSel(i)} aria-label={`row ${r + 1} column ${c + 1}${v ? ` ${v}` : " empty"}${given ? " given" : ""}`}
+              className={`relative flex h-9 w-9 items-center justify-center border-ridge font-mono text-lg sm:h-11 sm:w-11 ${c % 3 === 2 && c < 8 ? "border-r-2 border-r-dune" : "border-r"} ${r % 3 === 2 && r < 8 ? "border-b-2 border-b-dune" : "border-b"} ${sel === i ? "bg-flame/40" : hint?.cell === i ? "bg-sand/30" : same ? "bg-flame/20" : peerSet.has(i) || (sel !== null && boxOf(sel) === boxOf(i)) ? "bg-ridge" : "bg-dusk"} ${given ? "text-bone" : wrong ? "text-[#ff8a80]" : "text-[#7fa6f5]"}`}>
               {v || (notes[i]?.length ? <span className="grid grid-cols-3 text-[8px] leading-[10px] text-ash">{[1, 2, 3, 4, 5, 6, 7, 8, 9].map((k) => <span key={k}>{notes[i].includes(k) ? k : ""}</span>)}</span> : "")}
             </button>
           );
         })}
       </div>
       <div className="flex flex-wrap justify-center gap-1.5">{[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => <Btn key={n} onClick={() => put(n)}>{n}</Btn>)}<Btn onClick={() => put(0)}>Erase</Btn></div>
-      {solved && <p className="font-display text-2xl text-flame">Solved with {errs} mistakes. Mentat approved.</p>}
+      <div aria-live="polite" className="min-h-[3rem] max-w-md text-center text-sm text-sand">
+        {hint ? <p><b className="text-flame">{hint.kind === "naked" ? "Only one digit fits." : "Only one place left."}</b> {hint.why} Put <b>{hint.digit}</b> there.</p> : msg ? <p>{msg}</p> : sel !== null && !g[sel] && !d.puzzle[sel] ? <p className="text-ash">Candidates here: {cand.join(" ") || "none, so something earlier is wrong"}</p> : null}
+      </div>
+      {solved && <p className="font-display text-2xl text-flame">Solved with {errs} mistakes and {hints} hints. Mentat approved.</p>}
     </Panel>
   );
 }

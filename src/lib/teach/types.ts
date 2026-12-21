@@ -17,10 +17,12 @@ interface Base {
   /** Test steps: no hints, and a wrong answer is recorded in the mistakes deck. */
   check?: boolean;
 }
+/** A code excerpt shown in a read step. `file` names where it lives in this repo when it is a real excerpt. */
+export interface CodeBlock { lang: string; src: string; file?: string; caption?: string }
 export interface CardFace { front: string; back: string; say?: string; note?: string }
 
 export type Step = Base & (
-  | { kind: "read"; title: string; body: string; cards?: CardFace[]; board?: { fen: string; highlight?: string[]; flip?: boolean } }
+  | { kind: "read"; title: string; body: string; cards?: CardFace[]; board?: { fen: string; highlight?: string[]; flip?: boolean }; code?: CodeBlock[]; lab?: string }
   | { kind: "quiz"; q: string; options: string[]; answer: number; why: string; say?: string }
   | { kind: "type"; q: string; answers: string[]; why: string; say?: string }
   | { kind: "order"; q: string; tokens: string[]; answer: string[]; why: string; say?: string }
