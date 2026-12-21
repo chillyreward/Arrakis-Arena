@@ -4,7 +4,7 @@ export const metadata = { title: "Library · Arrakis Arena" };
 export default function Library() {
   return (
     <div className="mx-auto max-w-4xl px-5 pt-14">
-      <p className="font-mono text-xs uppercase tracking-[0.3em] text-flame">The Bene Gesserit shelf</p>
+      <p className="text-sm text-flame">The Bene Gesserit shelf</p>
       <h1 className="mt-3 text-5xl text-bone sm:text-6xl">Library</h1>
       <p className="mt-4 max-w-xl text-dune">Books that teach each discipline, grouped by game. Start with the first one under each heading.</p>
       <div className="mt-10 space-y-10">

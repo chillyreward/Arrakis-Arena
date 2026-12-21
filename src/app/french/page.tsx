@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Learn French", description: "French 
 export default function FrenchPage() {
   return (
     <div className="mx-auto max-w-4xl px-5 pb-8 pt-12">
-      <p className="font-mono text-xs uppercase tracking-widest text-flame">House Bene Gesserit · the Voice</p>
+      <p className="text-sm text-flame">House Bene Gesserit · the Voice</p>
       <h1 className="mt-3 text-5xl text-bone sm:text-7xl">Learn French</h1>
       <p className="mt-4 max-w-2xl text-xl text-dune">Paul took on the Fremen tongue in weeks because he trained every day and listened more than he spoke. Do the same here: ten minutes a day, A1 to B1.</p>
       <div className="mt-10"><FrenchApp /></div>

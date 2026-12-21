@@ -22,7 +22,7 @@ export default function ProgressView({ p, replace }: { p: Progress; replace: (t:
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[["Rank", `${r.name} · ${r.level}`], ["XP", String(p.xp)], ["Streak", `${liveStreak(p)} ${liveStreak(p) === 1 ? "day" : "days"}`], ["Best streak", String(p.best)]].map(([k, v]) => (
-          <div key={k} className="rounded-2xl border border-ridge bg-dusk p-4"><p className="font-mono text-[10px] uppercase tracking-widest text-ash">{k}</p><p className="mt-1 font-display text-2xl text-bone">{v}</p></div>
+          <div key={k} className="rounded-2xl border border-ridge bg-dusk p-4"><p className="text-xs text-ash">{k}</p><p className="mt-1 font-display text-2xl text-bone">{v}</p></div>
         ))}
       </div>
       {r.next && <div><p className="mb-2 text-sm text-dune">{r.next - p.xp} XP to the next rank</p><Bar value={p.xp} max={r.next} label="XP to next rank" /></div>}

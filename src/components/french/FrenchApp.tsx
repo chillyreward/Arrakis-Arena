@@ -45,9 +45,9 @@ export default function FrenchApp() {
   return (
     <div>
       <div className="grid grid-cols-3 gap-2 sm:gap-3">
-        <div className="rounded-2xl border border-ridge bg-dusk p-4"><p className="font-mono text-[10px] uppercase tracking-widest text-ash">Rank</p><p className="font-display text-2xl text-bone">{r.name}</p><p className="text-sm text-dune">{unlocked(p.xp).join(" · ")} unlocked</p></div>
-        <div className="rounded-2xl border border-ridge bg-dusk p-4"><p className="font-mono text-[10px] uppercase tracking-widest text-ash">Streak</p><p className="font-display text-2xl text-bone">{liveStreak(p)} {liveStreak(p) === 1 ? "day" : "days"}</p><p className="text-sm text-dune">{p.xp} XP</p></div>
-        <div className="rounded-2xl border border-ridge bg-dusk p-4"><p className="font-mono text-[10px] uppercase tracking-widest text-ash">Due today</p><p className="font-display text-2xl text-bone">{due} {due === 1 ? "card" : "cards"}</p>{r.next ? <div className="mt-2"><Bar value={p.xp} max={r.next} label="XP to next rank" /></div> : <p className="text-sm text-dune">Top rank</p>}</div>
+        <div className="rounded-2xl border border-ridge bg-dusk p-4"><p className="text-xs text-ash">Rank</p><p className="font-display text-2xl text-bone">{r.name}</p><p className="text-sm text-dune">{unlocked(p.xp).join(" · ")} unlocked</p></div>
+        <div className="rounded-2xl border border-ridge bg-dusk p-4"><p className="text-xs text-ash">Streak</p><p className="font-display text-2xl text-bone">{liveStreak(p)} {liveStreak(p) === 1 ? "day" : "days"}</p><p className="text-sm text-dune">{p.xp} XP</p></div>
+        <div className="rounded-2xl border border-ridge bg-dusk p-4"><p className="text-xs text-ash">Due today</p><p className="font-display text-2xl text-bone">{due} {due === 1 ? "card" : "cards"}</p>{r.next ? <div className="mt-2"><Bar value={p.xp} max={r.next} label="XP to next rank" /></div> : <p className="text-sm text-dune">Top rank</p>}</div>
       </div>
       <ul className="mt-6 grid gap-3 sm:grid-cols-2">
         {MODES.map((m, i) => (

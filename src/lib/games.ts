@@ -230,7 +230,7 @@ export const GAMES: Game[] = [
       { title: "The Official Scrabble Puzzle Book", by: "Edley" },
       { title: "The Rise of Scrabble in Kenya", by: "Matte" },
     ],
-    playable: false, phase: 2, due: "Q2 2027", engine: "Rust word-graph (GADDAG) to WASM for move generation. Python for word lists.",
+    playable: false, phase: 2, due: "Q3 2027", engine: "Rust word-graph (GADDAG) to WASM for move generation. Python for word lists.",
   },
   {
     slug: "mahjong", name: "Mahjong", house: "Harkonnen",
@@ -240,7 +240,7 @@ export const GAMES: Game[] = [
     thinking: ["Track discards.", "Keep hands flexible early."],
     drills: ["Learn one variant fully before others."],
     books: [{ title: "Mahjong for Dummies", by: "Jiang" }, { title: "The Complete Book of Mah Jongg", by: "Lo" }],
-    playable: false, phase: 3, due: "Q3 2027", engine: "Rust rules engine, TypeScript UI.",
+    playable: false, phase: 3, due: "Q4 2027", engine: "Rust rules engine, TypeScript UI.",
   },
   {
     slug: "nonograms", name: "Nonograms", house: "Mentat",
@@ -250,7 +250,7 @@ export const GAMES: Game[] = [
     thinking: ["Overlap: big runs fix cells in the middle.", "Work row and column alternately."],
     drills: ["One 10x10 per day."],
     books: [],
-    playable: false, phase: 2, due: "Q2 2027", engine: "TypeScript with a Rust solver.",
+    playable: false, phase: 2, due: "Q4 2027", engine: "TypeScript with a Rust solver.",
   },
   {
     slug: "crossword", name: "Crosswords", house: "Bene Gesserit",
@@ -260,7 +260,7 @@ export const GAMES: Game[] = [
     thinking: ["Fill the sure ones first.", "Use crossings to test uncertain words."],
     drills: ["One quick crossword per day."],
     books: [],
-    playable: false, phase: 3, due: "Q3 2027", engine: "TypeScript.",
+    playable: false, phase: 3, due: "Q4 2027", engine: "TypeScript.",
   },
   {
     slug: "boggle", name: "Boggle", house: "Fremen",
@@ -270,7 +270,7 @@ export const GAMES: Game[] = [
     thinking: ["Scan for common endings: -ING, -ED, -ER, -S."],
     drills: ["Timed three-minute rounds."],
     books: [],
-    playable: false, phase: 3, due: "Q3 2027", engine: "TypeScript with Rust trie solver.",
+    playable: false, phase: 3, due: "Q4 2027", engine: "TypeScript with Rust trie solver.",
   },
   {
     slug: "jigsaw", name: "Jigsaw", house: "Spacing Guild",
