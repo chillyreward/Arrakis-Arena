@@ -11,7 +11,7 @@ import { rng } from "@/lib/lab/rng";
 
 const LISTED = ["GS 100", "MAT 111", "CMT 100", "CMT 102", "CMT 104", "CMT 106", "CMT 108", "GS 101", "GS 103", "MAT 104", "CMT 101", "CMT 110", "CMT 107", "CMT 109",
   "GS 104", "MAT 101", "CMT 203", "CMT 205", "CMT 208", "CMT 210", "CMT 212",
-  "MAT 200", "MAT 262", "CMT 201", "CMT 206", "CMT 209", "CMT 211", "CMT 300", "CMT 302", "CMT 304", "CMT 308", "CMT 310", "CMT 314",
+  "MAT 200", "MAT 262", "PHY 205", "CMT 201", "CMT 206", "CMT 209", "CMT 211", "CMT 300", "CMT 302", "CMT 304", "CMT 308", "CMT 310", "CMT 314",
   "CMT 301", "CMT 307", "CMT 317", "CMT 311", "CMT 313", "CMT 316", "CMT 320", "CMT 400", "CMT 429", "CMT 408", "CMT 432", "CMT 434", "CMT 440", "CMT 443",
   "CMT 403", "CMT 407", "CMT 439", "CMT 441", "CMT 442", "CMT 445"];
 

@@ -7,8 +7,15 @@ test("Scoreboard: a mark updates the mean, GPA and class", async ({ page }) => {
   // credit-weighted: (80*5 + 60*3) / 8 = 72.5; simple mean 70
   await expect(page.getByText("70.0%").first()).toBeVisible();
   await expect(page.getByText(/First Class Honours/)).toBeVisible();
-  await page.getByLabel("Semester taken for MAT 101").selectOption("y2s2");
-  await expect(page.getByText(/GPA 3\.\d\d of 4\.0/)).toBeVisible();
+  // 80 → A (4) × 5 credits, 60 → B (3) × 3 credits: (20 + 9) / 8 = 3.625 → 3.63
+  await expect(page.getByText(/GPA 3\.63 of 4\.0/)).toBeVisible();
+  await page.getByRole("radio", { name: "Credit-weighted" }).click();
+  await expect(page.getByText("72.5%").first()).toBeVisible();
+  // decimals can be typed
+  await page.getByLabel("Score for MAT 101, percent").fill("62.5");
+  await expect(page.getByLabel("Score for MAT 101, percent")).toHaveValue("62.5");
+  await page.getByLabel("Semester taken for MAT 101").selectOption("y3s1");
+  await expect(page.getByText(/GPA 3\.63 of 4\.0/)).toBeVisible();
 });
 
 test("Word games load the dictionary and play", async ({ page }) => {

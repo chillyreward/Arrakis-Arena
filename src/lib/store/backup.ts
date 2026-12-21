@@ -2,7 +2,7 @@ import { db, SCHEMA_VERSION, type ArenaDB } from "./db";
 import { dayStr } from "../srs/scheduler";
 
 /** Keys outside IndexedDB that also belong in a backup (the French drill still uses localStorage). */
-export const LOCAL_KEYS = ["arrakis-arena:french:v1", "arrakis-arena:school:v1", "arrakis-arena:body:v1", "arena-brain-best"];
+export const LOCAL_KEYS = ["arrakis-arena:french:v1", "arrakis-arena:school:v1", "arrakis-arena:body:v1", "arena-brain-best", "arena-grade-basis"];
 const TABLES = ["progress", "cards", "diary", "activity", "kv"] as const;
 type TableName = (typeof TABLES)[number];
 
