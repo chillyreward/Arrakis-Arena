@@ -1,3 +1,4 @@
+import { GetApp } from "@/components/PwaBits";
 import Link from "next/link";
 import { GAMES, HOUSES } from "@/lib/games";
 import Today from "@/components/Today";
@@ -22,6 +23,7 @@ export default function Home() {
         </svg>
       </section>
       <Today />
+      <section aria-label="Get the app" className="mx-auto max-w-6xl px-5 pt-10"><GetApp compact /></section>
       <section id="games" className="mx-auto max-w-6xl px-5 pt-20">
         <h2 className="text-4xl text-bone">Games, playable now</h2>
         <p className="mt-2 max-w-lg text-dune">Nine disciplines with the laws, how masters think, and a board to play on. Chess teaches and corrects as you play.</p>

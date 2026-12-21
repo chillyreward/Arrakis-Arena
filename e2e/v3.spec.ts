@@ -73,3 +73,13 @@ test("Score box on a unit page feeds the Scoreboard", async ({ page }) => {
   await expect(page.getByLabel("Score for CMT 210, percent")).toHaveValue("67.5");
   await expect(page.getByText(/GPA 3\.70 of 4\.0/)).toBeVisible();
 });
+
+test("The site offers both the Android app and the web app", async ({ page }) => {
+  await page.goto("/");
+  const apk = page.getByRole("link", { name: /Android app/ }).first();
+  await expect(apk).toHaveAttribute("href", /releases\/latest\/download\/arrakis-arena\.apk$/);
+  await page.getByRole("button", { name: /Web app/ }).first().click();
+  await expect(page.getByText(/Install app|already using/)).toBeVisible();
+  await page.goto("/install");
+  await expect(page.getByRole("link", { name: /Android app/ })).toBeVisible();
+});
