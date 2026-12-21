@@ -4,8 +4,8 @@ export default {
   theme: {
     extend: {
       colors: {
-        night: "#120b06", dusk: "#1c1209", ridge: "#2a1b0e", sand: "#e6cfa3", dune: "#c9a36a",
-        spice: "#d2691e", flame: "#f08a3c", fremen: "#3b6fd8", bone: "#f3e9d2", ash: "#8a7a62",
+        night: "#140a05", dusk: "#1f1008", ridge: "#3a1d0d", sand: "#f3cf9c", dune: "#e0a468",
+        spice: "#c8541a", flame: "#f0802c", fremen: "#3b6fd8", bone: "#f3e9d2", ash: "#8a7a62",
       },
       fontFamily: {
         display: ['"Cormorant Garamond"', "serif"],
