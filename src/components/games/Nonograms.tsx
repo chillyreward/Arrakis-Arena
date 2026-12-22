@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Btn, Panel, Stat } from "./ui";
+import { Btn, Panel, Stat, useWidth } from "./ui";
 import LevelPicker, { useTier } from "./LevelPicker";
 import { generate, solveLine, type Puzzle } from "@/lib/games/nonogram";
 import type { TierId } from "@/lib/levels/tiers";
@@ -25,6 +25,8 @@ export default function Nonograms() {
   const fresh = useCallback(() => { const x = generate(cfg.n, cfg.n, Math.random); setP(x); setG(x.sol.map((r) => r.map(() => 0 as Mark))); setHints(cfg.hints); setLives(cfg.lives); setWrong(null); setT0(Date.now()); }, [cfg.n, cfg.hints, cfg.lives]);
   useEffect(() => { fresh(); }, [fresh]);
   useEffect(() => { const i = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(i); }, []);
+  const [boxRef, boxW] = useWidth<HTMLDivElement>();
+  const [hov, setHov] = useState<[number, number] | null>(null);
   if (!p) return <Panel><p className="text-ash">Drawing a puzzle…</p></Panel>;
   const solved = g.length > 0 && p.sol.every((row, r) => row.every((v, c) => (v === 1) === (g[r][c] === 1)));
   const failed = cfg.lives > 0 && lives <= 0;
@@ -45,7 +47,9 @@ export default function Nonograms() {
     for (let c = 0; c < p.w; c++) { const s = solveLine(p.cols[c], known(colLine(c))); if (s) for (let r = 0; r < p.h; r++) if (s[r] !== -1 && g[r][c] === 0) { set(r, c, s[r] === 1 ? 1 : 2); setHints(hints - 1); return; } }
     for (let r = 0; r < p.h; r++) for (let c = 0; c < p.w; c++) if ((g[r][c] === 1) !== (p.sol[r][c] === 1)) { setG(g.map((row, i) => row.map((x, j) => (i === r && j === c ? (p.sol[r][c] ? 1 : 2) : x)))); setHints(hints - 1); return; }
   };
-  const cellPx = p.w <= 5 ? 44 : p.w <= 10 ? 30 : p.w <= 15 ? 22 : 17;
+  // Cells fill the space left after the row clues, between 16 and 40 px
+  const clueW = Math.max(...p.rows.map((x) => (x.length ? x.join(" ") : "0").length)) * 8 + 14;
+  const cellPx = boxW ? Math.max(16, Math.min(40, Math.floor((boxW - clueW) / p.w))) : p.w <= 5 ? 44 : p.w <= 10 ? 30 : p.w <= 15 ? 22 : 17;
   const secs = Math.max(0, Math.floor(((solved ? now : now) - t0) / 1000));
   return (
     <Panel>
@@ -59,21 +63,21 @@ export default function Nonograms() {
         <Btn active={mode === 1} onClick={() => setMode(1)}>■ Fill</Btn><Btn active={mode === 2} onClick={() => setMode(2)}>✕ Cross out</Btn>
         <Btn onClick={() => setG(p.sol.map((r) => r.map(() => 0 as Mark)))}>Clear</Btn>{hints > 0 && <Btn onClick={hint}>Hint ({hints > 50 ? "∞" : hints})</Btn>}
       </div>
-      <div className="max-w-full overflow-auto">
-        <table className="touch-none select-none border-collapse" onPointerUp={() => (paint.current = null)} onPointerLeave={() => (paint.current = null)}>
-          <thead><tr><th />{p.cols.map((cl, c) => <th key={c} scope="col" className={`px-0 pb-1 align-bottom font-mono text-[11px] font-normal leading-tight ${colDone(c) ? "text-ash/60" : "text-sand"}`} style={{ width: cellPx }}>{(cl.length ? cl : [0]).map((n, i) => <div key={i}>{n}</div>)}</th>)}</tr></thead>
+      <div ref={boxRef} className="w-full overflow-auto">
+        <table className="mx-auto touch-none select-none border-collapse" onPointerUp={() => (paint.current = null)} onPointerLeave={() => { paint.current = null; setHov(null); }}>
+          <thead><tr><th />{p.cols.map((cl, c) => <th key={c} scope="col" className={`px-0 pb-1 align-bottom font-mono text-[12px] font-normal leading-tight sm:text-[13px] ${hov?.[1] === c ? "text-flame" : colDone(c) ? "text-ash/60" : "text-sand"}`} style={{ width: cellPx }}>{(cl.length ? cl : [0]).map((n, i) => <div key={i}>{n}</div>)}</th>)}</tr></thead>
           <tbody>{g.map((row, r) => (
             <tr key={r}>
-              <th scope="row" className={`whitespace-nowrap pr-2 text-right font-mono text-[11px] font-normal ${rowDone(r) ? "text-ash/60" : "text-sand"}`}>{(p.rows[r].length ? p.rows[r] : [0]).join(" ")}</th>
+              <th scope="row" className={`whitespace-nowrap pr-2 text-right font-mono text-[12px] font-normal sm:text-[13px] ${hov?.[0] === r ? "text-flame" : rowDone(r) ? "text-ash/60" : "text-sand"}`}>{(p.rows[r].length ? p.rows[r] : [0]).join(" ")}</th>
               {row.map((v, c) => (
                 <td key={c} className="p-0">
                   <button aria-label={`Row ${r + 1} column ${c + 1}, ${v === 1 ? "filled" : v === 2 ? "crossed" : "blank"}`}
                     onPointerDown={(e) => { (e.target as HTMLElement).releasePointerCapture?.(e.pointerId); const nv: Mark = e.button === 2 ? (v === 2 ? 0 : 2) : v === mode ? 0 : mode; paint.current = nv; set(r, c, nv); }}
-                    onPointerEnter={() => { if (paint.current !== null) set(r, c, paint.current); }}
+                    onPointerEnter={() => { setHov([r, c]); if (paint.current !== null) set(r, c, paint.current); }}
                     onPointerMove={(e) => { if (paint.current === null || e.pointerType === "mouse") return; const el = (document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null)?.closest("[data-rc]"); const rc = el?.getAttribute("data-rc"); if (rc) { const [rr, cc] = rc.split(",").map(Number); set(rr, cc, paint.current); } }}
                     onContextMenu={(e) => e.preventDefault()} data-rc={`${r},${c}`}
                     style={{ width: cellPx, height: cellPx }}
-                    className={`block border border-ridge/70 ${c % 5 === 4 ? "border-r-sand/50" : ""} ${r % 5 === 4 ? "border-b-sand/50" : ""} ${v === 1 ? (solved ? "bg-flame" : "bg-bone") : "bg-night"} ${wrong === `${r},${c}` ? "bg-[#7a2a20]" : ""} text-xs text-ash`}>
+                    className={`block border border-ridge/70 ${c % 5 === 4 ? "border-r-sand/50" : ""} ${r % 5 === 4 ? "border-b-sand/50" : ""} ${v === 1 ? (solved ? "bg-flame" : "bg-bone") : hov && (hov[0] === r || hov[1] === c) ? "bg-ridge/60" : "bg-night"} ${wrong === `${r},${c}` ? "bg-[#7a2a20]" : ""} text-xs text-ash`}>
                     {v === 2 ? "✕" : ""}
                   </button>
                 </td>

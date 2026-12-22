@@ -4,6 +4,10 @@
 name: Android APK
 on:
   workflow_dispatch:
+  schedule:
+    # Weekly: reads the signing key so GitHub never evicts it (caches unused for 7 days are deleted).
+    # Without the same key, a new APK will not install over the old one.
+    - cron: "41 4 * * 1"
   push:
     branches: [main]
     paths: ["android-app/**", ".github/workflows/android.yml"]
@@ -11,7 +15,15 @@ permissions:
   contents: write
 concurrency: { group: android-apk, cancel-in-progress: false }
 jobs:
+  keep-key:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/cache/restore@v4
+        with: { path: ~/.android/debug.keystore, key: arena-signing-key-v1, lookup-only: false }
+      - run: test -f ~/.android/debug.keystore && echo "Signing key is still cached." || echo "::warning::Signing key cache is gone. The next APK will need a fresh install."
   apk:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: android-app } }
     steps:

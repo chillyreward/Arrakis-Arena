@@ -54,16 +54,15 @@ export default function Minesweeper() {
   const toggle = (y: number, x: number) => { if (!g || state !== "play" || g[y][x].r) return; const n = g.map((r) => r.map((c) => ({ ...c }))); n[y][x].f = !n[y][x].f; setG(n); };
   const grid = g ?? Array.from({ length: h }, () => Array.from({ length: w }, () => ({ m: false, r: false, f: false, n: 0 })));
   const flags = grid.flat().filter((c) => c.f).length;
-  const cell = w > 12 ? "h-6 w-6 text-xs" : "h-7 w-7 text-sm sm:h-8 sm:w-8";
   return (
     <Panel>
       <LevelPicker game="minesweeper" value={tier} onChange={setTier} />
       <div className="flex flex-wrap items-center justify-center gap-2"><Btn active={flag} onClick={() => setFlag(!flag)}>Flag mode</Btn><Btn onClick={reset}>New field</Btn></div>
       <div className="flex gap-3"><Stat k="Mines left" v={mines - flags} /><Stat k="State" v={state === "play" ? "Reading" : state === "won" ? "Cleared" : "Worm!"} /></div>
-      <div className="max-w-full overflow-x-auto"><div className="grid gap-[2px]" style={{ gridTemplateColumns: `repeat(${w}, minmax(0, 1fr))` }}>
+      <div className="w-full overflow-x-auto"><div className="mx-auto grid gap-[2px]" style={{ gridTemplateColumns: `repeat(${w}, minmax(0, 1fr))`, width: "100%", maxWidth: w * 36, minWidth: w * 22 }}>
         {grid.map((r, y) => r.map((c, x) => (
           <button key={`${y}-${x}`} aria-label={`row ${y + 1} column ${x + 1}${c.r ? (c.m ? " mine" : ` ${c.n}`) : c.f ? " flagged" : ""}`} onClick={() => (flag && !c.r ? toggle(y, x) : reveal(y, x))} onContextMenu={(e) => { e.preventDefault(); toggle(y, x); }}
-            className={`flex items-center justify-center rounded font-bold ${cell} ${c.r ? (c.m ? "bg-spice text-night" : "bg-ridge") : "bg-dune/80 hover:bg-sand"}`} style={{ color: c.r && !c.m ? NC[c.n] : undefined }}>
+            className={`flex aspect-square min-w-0 items-center justify-center rounded-[3px] font-bold ${w > 16 ? "text-[11px]" : "text-[clamp(11px,3.4vw,16px)]"} ${c.r ? (c.m ? "bg-spice text-night" : "bg-ridge") : "bg-dune/80 hover:bg-sand"}`} style={{ color: c.r && !c.m ? NC[c.n] : undefined }}>
             {c.r ? (c.m ? "✹" : c.n || "") : c.f ? "⚑" : ""}
           </button>
         )))}

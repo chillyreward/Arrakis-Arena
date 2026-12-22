@@ -87,14 +87,14 @@ export default function Sudoku() {
       </div>
       <p className="text-xs text-ash">Every puzzle has exactly one solution, checked by a C++ solver.</p>
       <div className="flex gap-3">{(cfg.aids || cfg.maxErrs !== Infinity) && <Stat k="Mistakes" v={cfg.maxErrs === Infinity ? errs : `${errs} of ${cfg.maxErrs}`} />}{cfg.aids && <Stat k="Hints" v={hints} />}</div>
-      <div className="grid grid-cols-9 border-2 border-dune" role="grid" aria-label="Sudoku board">
+      <div className="grid aspect-square w-full max-w-[30rem] grid-cols-9 border-2 border-dune" role="grid" aria-label="Sudoku board">
         {g.map((v, i) => {
           const r = rowOf(i), c = colOf(i), given = !!d.puzzle[i], wrong = cfg.aids && !!v && (v !== d.sol[i] || bad.has(i));
           const same = !!selDigit && v === selDigit;
           return (
             <button key={i} role="gridcell" onClick={() => setSel(i)} aria-label={`row ${r + 1} column ${c + 1}${v ? ` ${v}` : " empty"}${given ? " given" : ""}`}
-              className={`relative flex h-9 w-9 items-center justify-center border-ridge font-mono text-lg sm:h-11 sm:w-11 ${c % 3 === 2 && c < 8 ? "border-r-2 border-r-dune" : "border-r"} ${r % 3 === 2 && r < 8 ? "border-b-2 border-b-dune" : "border-b"} ${sel === i ? "bg-flame/40" : hint?.cell === i ? "bg-sand/30" : same ? "bg-flame/20" : peerSet.has(i) || (sel !== null && boxOf(sel) === boxOf(i)) ? "bg-ridge" : "bg-dusk"} ${given ? "text-bone" : wrong ? "text-[#ff8a80]" : "text-[#7fa6f5]"}`}>
-              {v || (notes[i]?.length ? <span className="grid grid-cols-3 text-[8px] leading-[10px] text-ash">{[1, 2, 3, 4, 5, 6, 7, 8, 9].map((k) => <span key={k}>{notes[i].includes(k) ? k : ""}</span>)}</span> : "")}
+              className={`relative flex aspect-square min-w-0 items-center justify-center border-ridge font-mono text-[clamp(15px,4.8vw,24px)] ${c % 3 === 2 && c < 8 ? "border-r-2 border-r-dune" : "border-r"} ${r % 3 === 2 && r < 8 ? "border-b-2 border-b-dune" : "border-b"} ${sel === i ? "bg-flame/40" : hint?.cell === i ? "bg-sand/30" : same ? "bg-flame/20" : peerSet.has(i) || (sel !== null && boxOf(sel) === boxOf(i)) ? "bg-ridge" : "bg-dusk"} ${given ? "text-bone" : wrong ? "text-[#ff8a80]" : "text-[#7fa6f5]"}`}>
+              {v || (notes[i]?.length ? <span className="grid grid-cols-3 text-[clamp(7px,2vw,10px)] leading-[1.1] text-ash">{[1, 2, 3, 4, 5, 6, 7, 8, 9].map((k) => <span key={k}>{notes[i].includes(k) ? k : ""}</span>)}</span> : "")}
             </button>
           );
         })}

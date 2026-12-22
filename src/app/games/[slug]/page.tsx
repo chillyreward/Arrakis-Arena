@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { GAMES, HOUSES, bySlug } from "@/lib/games";
 import Laws from "@/components/Laws";
 import Board from "@/components/games";
+import HowToPlay from "@/components/HowToPlay";
 export function generateStaticParams() { return GAMES.map((g) => ({ slug: g.slug })); }
 export function generateMetadata({ params }: { params: { slug: string } }) { const g = bySlug(params.slug); return { title: g ? `${g.name} · Arrakis Arena` : "Arrakis Arena" }; }
 export default function GamePage({ params }: { params: { slug: string } }) {
@@ -16,6 +17,7 @@ export default function GamePage({ params }: { params: { slug: string } }) {
       {g.slug === "chess" && <Link href="/path/chess" className="mt-5 inline-flex min-h-11 items-center rounded-full bg-flame px-5 text-sm font-medium text-night hover:bg-sand">Learn chess step by step</Link>}
       <p className="mt-3 text-xl italic text-dune">{g.tagline}</p>
       <section className="mt-8 rounded-3xl border border-ridge bg-dusk p-6"><h2 className="text-2xl text-flame">How Paul would learn it</h2><p className="mt-2 leading-relaxed">{g.dune}</p></section>
+      {g.playable && <section className="mt-10"><HowToPlay slug={g.slug} /></section>}
       <section className="mt-10"><h2 className="mb-4 text-3xl text-bone">The board</h2>
         {g.playable ? <Board slug={g.slug} /> : <div className="rounded-3xl border border-dashed border-ridge p-10 text-center"><p className="font-display text-2xl text-bone">This board arrives {g.due}.</p><p className="mt-2 text-sm text-dune">Study the laws and thinking below while it is being built. Engine plan: {g.engine}</p></div>}
       </section>
