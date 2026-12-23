@@ -4,11 +4,13 @@ import { GAMES, HOUSES, bySlug } from "@/lib/games";
 import Laws from "@/components/Laws";
 import Board from "@/components/games";
 import HowToPlay from "@/components/HowToPlay";
+import { guideHref } from "@/lib/guides";
 export function generateStaticParams() { return GAMES.map((g) => ({ slug: g.slug })); }
 export function generateMetadata({ params }: { params: { slug: string } }) { const g = bySlug(params.slug); return { title: g ? `${g.name} · Arrakis Arena` : "Arrakis Arena" }; }
 export default function GamePage({ params }: { params: { slug: string } }) {
   const g = bySlug(params.slug); if (!g) notFound();
   const h = HOUSES[g.house];
+  const guide = guideHref(g.slug);
   return (
     <article className="mx-auto max-w-5xl px-5 pt-12">
       <Link href="/#path" className="text-sm text-dune hover:text-flame">← All disciplines</Link>
@@ -16,6 +18,7 @@ export default function GamePage({ params }: { params: { slug: string } }) {
       <h1 className="mt-3 text-5xl text-bone sm:text-7xl">{g.name}</h1>
       {g.slug === "chess" && <Link href="/path/chess" className="mt-5 inline-flex min-h-11 items-center rounded-full bg-flame px-5 text-sm font-medium text-night hover:bg-sand">Learn chess step by step</Link>}
       <p className="mt-3 text-xl italic text-dune">{g.tagline}</p>
+      {guide && <a href={guide} target="_blank" rel="noopener" className="mt-4 inline-flex min-h-11 items-center rounded-full border border-ridge px-5 text-sm text-bone hover:border-flame">Read the {g.name} field guide (PDF)<span className="sr-only"> (opens in a new tab)</span></a>}
       <section className="mt-8 rounded-3xl border border-ridge bg-dusk p-6"><h2 className="text-2xl text-flame">How Paul would learn it</h2><p className="mt-2 leading-relaxed">{g.dune}</p></section>
       {g.playable && <section className="mt-10"><HowToPlay slug={g.slug} /></section>}
       <section className="mt-10"><h2 className="mb-4 text-3xl text-bone">The board</h2>
