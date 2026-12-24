@@ -22,7 +22,7 @@ export const GUIDES = GAMES.filter((g) => g.slug in GUIDE_PAGES)
 
 /** Track books: one teaching PDF per extra School track, served from /public/books/tracks. Original writing, safe to publish. */
 export const TRACK_BOOK_PAGES: Record<string, number> = {
-  "math-for-ml": 54, robotics: 53, python: 95, "systems-languages": 87, "git-linux": 45, hardware: 55, systems: 61, quantum: 9,
+  "math-for-ml": 54, robotics: 53, python: 95, "systems-languages": 87, "git-linux": 45, hardware: 55, systems: 61, quantum: 43,
   javascript: 76, java: 49, "html-css": 62, php: 63, databases: 59, business: 9, communication: 9, "video-editing": 7, blender: 8,
 };
 
