@@ -4,6 +4,7 @@ import { TERMS, UNITS, unitBySlug } from "@/lib/school";
 import { getPath } from "@/lib/teach/paths";
 import { TIERS, tierById } from "@/lib/levels/tiers";
 import { Checklist, UnitScore } from "@/components/school/Progress";
+import { trackBookHref } from "@/lib/guides";
 
 export function generateStaticParams() { return UNITS.map((u) => ({ slug: u.slug })); }
 export function generateMetadata({ params }: { params: { slug: string } }) { const u = unitBySlug(params.slug); return { title: u ? `${u.code === "Track" ? "" : u.code + " "}${u.title}` : "School" }; }
@@ -14,6 +15,7 @@ export default function UnitPage({ params }: { params: { slug: string } }) {
   if (!u) notFound();
   const term = TERMS.find((t) => t.id === u.term)!;
   const paths = (u.paths ?? []).map(getPath).filter(Boolean);
+  const book = trackBookHref(u.slug);
   const order = [...u.projects].sort((a, b) => TIERS.findIndex((t) => t.id === a.tier) - TIERS.findIndex((t) => t.id === b.tier));
   const toc = [["what", "What it is"], ["expect", "What to expect"], ["syllabus", "Syllabus"], ["read", "Books"], ["watch", "Watch"], ["coursework", "Coursework"], ["practice", "Practice"], ["build", "Build"]];
   return (
@@ -21,6 +23,7 @@ export default function UnitPage({ params }: { params: { slug: string } }) {
       <Link href="/school" className="text-sm text-dune hover:text-flame">← School</Link>
       <p className="mt-6 text-sm text-dune">{term.title}{u.credits ? ` · ${u.credits} credits` : ""}</p>
       <h1 className="mt-1 text-5xl text-bone sm:text-6xl">{u.code !== "Track" && <span className="mr-3 font-mono text-2xl text-flame sm:text-3xl">{u.code}</span>}{u.title}</h1>
+      {book && <a href={book} target="_blank" rel="noopener" className="mt-5 inline-flex min-h-11 items-center rounded-full border border-ridge px-5 text-sm text-bone hover:border-flame">Read the {u.title} track book (PDF)<span className="sr-only"> (opens in a new tab)</span></a>}
       {u.credits && u.term !== "track" ? <div className="mt-8 max-w-3xl"><UnitScore slug={u.slug} credits={u.credits} defaultTerm={u.takenIn ?? u.term} /></div> : null}
       <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,1fr)_16rem]">
         <div className="space-y-14">

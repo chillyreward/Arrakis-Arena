@@ -19,3 +19,13 @@ const ORDER = ["chess", "go", "sudoku", "reversi", "minesweeper", "2048", "hanoi
 export const GUIDES = GAMES.filter((g) => g.slug in GUIDE_PAGES)
   .map((g) => ({ slug: g.slug, name: g.name, house: g.house, number: ORDER.indexOf(g.slug) + 1, pages: GUIDE_PAGES[g.slug], href: `/books/${g.slug}.pdf` }))
   .sort((a, b) => a.number - b.number);
+
+/** Track books: one teaching PDF per extra School track, served from /public/books/tracks. Original writing, safe to publish. */
+export const TRACK_BOOK_PAGES: Record<string, number> = {
+  "math-for-ml": 11, robotics: 11, python: 11, "systems-languages": 12, "git-linux": 8, hardware: 9, systems: 9, quantum: 9,
+  javascript: 10, java: 10, "html-css": 9, php: 9, databases: 9, business: 9, communication: 9, "video-editing": 7, blender: 8,
+};
+
+export function trackBookHref(slug: string): string | null {
+  return slug in TRACK_BOOK_PAGES ? `/books/tracks/${slug}.pdf` : null;
+}
